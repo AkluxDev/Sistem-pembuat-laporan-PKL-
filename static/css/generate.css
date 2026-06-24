@@ -1,0 +1,372 @@
+/* ============================================================
+   generate.css — Perbaikan Akurat Posisi Kertas & Animasi v4
+   Estetika: Doodle/Sketsa Spidol Pas Sesuai Gambar Referensi
+   ============================================================ */
+
+#generateLoadingPanel {
+  --primary:       #1547d2;
+  --primary-soft:  #eaf0ff;
+  --ink:           #2e2520; /* Warna cokelat tua spidol sketsa */
+  --ink-muted:     #64748b;
+  --success:       #16a34a;
+  --danger:        #dc2626;
+
+  /* Sinkronisasi nilai progress dari JS (0 - 100) */
+  --paper-progress: 0;
+
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1.25rem;
+  background: rgba(15, 23, 42, 0.25);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-family: 'Comic Sans MS', 'Chalkboard SE', 'Inter', sans-serif;
+
+  /* TRANSISI SMOOTH SAAT OVERLAY MENGHILANG */
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 400ms ease, visibility 400ms ease;
+}
+
+/* Pemicu hilangnya overlay secara halus (via class atau atribut) */
+#generateLoadingPanel.hidden,
+#generateLoadingPanel.fade-out,
+#generateLoadingPanel[data-state="hidden"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ── 1. KARTU DIALOG UTAMA (STYLE CORETAN TANGAN) ── */
+#generateLoadingPanel .generate-loader-card {
+  width: min(420px, 100%);
+  min-height: 400px;
+  display: grid;
+  place-items: center;
+  padding: 2.5rem 2rem 2rem;
+  border: 3px solid var(--ink);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  background: #ffffff;
+  box-shadow: 8px 8px 0 rgba(46, 37, 32, 0.15);
+  text-align: center;
+  position: relative;
+  animation: gen-card-in 300ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+#generateLoadingPanel .generate-loader-card::after {
+  content: '';
+  position: absolute;
+  inset: -6px -4px -5px -7px;
+  border: 1.5px solid rgba(46, 37, 32, 0.35);
+  border-radius: 15px 255px 20px 225px / 225px 15px 255px 18px;
+  pointer-events: none;
+}
+
+/* ── 2. STATE KONTROL VISIBILITAS ── */
+#generateLoadingPanel .generate-state {
+  width: 100%;
+  display: none;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 1rem;
+}
+
+#generateLoadingPanel[data-state="loading"] .generate-state-loading,
+#generateLoadingPanel[data-state="success"] .generate-state-success,
+#generateLoadingPanel[data-state="error"]   .generate-state-error {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+}
+
+/* ── 3. SCENE WRAPPER ── */
+#generateLoadingPanel .generate-printer-scene {
+  width: 220px;
+  height: 160px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: visible;
+  margin-bottom: 0.5rem;
+}
+
+#generateLoadingPanel[data-state="success"] .generate-printer-scene,
+#generateLoadingPanel[data-state="error"]   .generate-printer-scene {
+  display: none !important;
+}
+
+/* ── 4. KALIBRASI JURANG KERTAS (0% HANYA MENGINTIP SEDIKIT) ── */
+#generateLoadingPanel .printer-paper-window {
+  position: absolute;
+  bottom: 52px; /* Diturunkan pas agar aliran kertas terpotong rapi di dalam body */
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 110px;
+  overflow: hidden;
+  z-index: 1; /* Di belakang printer body */
+}
+
+#generateLoadingPanel .printer-paper {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 90px;
+  height: 100px;
+  background: #ffffff;
+  border: 2.5px solid var(--ink);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 12px 10px 0;
+  gap: 5px;
+  box-sizing: border-box;
+
+  /* Formula Akurat: Saat 0% bersembunyi sejauh 62px ke bawah (hanya puncak ujung kertas terlihat), saat 100% naik total */
+  transform: translateX(-50%) translateY(calc(62px - (var(--paper-progress) / 100) * 62px));
+  transition: transform 280ms ease-out;
+}
+
+/* Garis teks kertas */
+#generateLoadingPanel .printer-paper span {
+  display: block;
+  height: 3.5px;
+  border-radius: 4px;
+  background: #cbd5e1;
+}
+#generateLoadingPanel .printer-paper span:nth-child(1) { width: 55%; background: var(--primary); }
+#generateLoadingPanel .printer-paper span:nth-child(2) { width: 80%; }
+#generateLoadingPanel .printer-paper span:nth-child(3) { width: 70%; }
+#generateLoadingPanel .printer-paper span:nth-child(4) { width: 85%; }
+
+/* ── 5. BADAN MESIN PRINTER (DEPAN/TOP LAYER) ── */
+#generateLoadingPanel .generate-printer {
+  position: relative;
+  width: 170px;
+  z-index: 0; /* Berada di depan kertas agar menutupi kebocoran */
+  display: flex;
+  flex-direction: column;
+}
+
+/* Penutup Atas Printer */
+#generateLoadingPanel .printer-top {
+  position: relative;
+  width: 100%;
+  height: 24px;
+  background: #e4e4e7;
+  border: 3px solid var(--ink);
+  border-radius: 16px 16px 0 0 / 14px 14px 0 0;
+  margin-bottom: -3px;
+  z-index: 11;
+}
+
+/* Lampu indikator */
+#generateLoadingPanel .printer-light {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: #10b981;
+  position: absolute;
+  top: 7px;
+  right: 16px;
+  animation: gen-led-blink 1s steps(2) infinite;
+}
+
+#generateLoadingPanel .printer-cartridge { display: none; }
+
+/* Wadah Utama Printer Abu-Abu */
+#generateLoadingPanel .printer-body {
+  width: 100%;
+  height: 65px;
+  background: #cbd5e1; 
+  border: 3px solid var(--ink);
+  border-radius: 0 0 16px 16px / 0 0 14px 14px;
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* Lubang Kertas Keluar Depan */
+#generateLoadingPanel .printer-slot {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 85px;
+  height: 26px;
+  background: #475569;
+  border: 2.5px solid var(--ink);
+  border-radius: 4px;
+}
+
+/* FIX: Mengubah warna elemen tatakan bawah ini menjadi GELAP agar tidak memicu ilusi kertas bocor di tengah */
+#generateLoadingPanel .printer-slot::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 70px;
+  height: 10px;
+  background: #334155; /* Shadow gelap matching, bukan putih/abu terang lagi */
+  border: 2.5px solid var(--ink);
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+}
+
+/* ── 6. TOMBOL WARNA CMYK ── */
+#generateLoadingPanel .printer-keys {
+  position: absolute;
+  top: 20px;
+  left: 14px;
+  display: flex;
+  gap: 2px;
+}
+
+#generateLoadingPanel .printer-keys span {
+  display: block;
+  width: 9px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  box-sizing: border-box;
+}
+
+#generateLoadingPanel .printer-keys span:nth-child(1) { background: #3b82f6 !important; }
+#generateLoadingPanel .printer-keys span:nth-child(2) { background: #eab308 !important; }
+#generateLoadingPanel .printer-keys span:nth-child(3) { background: #22c55e !important; }
+#generateLoadingPanel .printer-keys span:nth-child(4) { background: #ef4444 !important; }
+#generateLoadingPanel .printer-keys span:nth-child(n+5) { display: none !important; }
+
+/* ── 7. ICON SUKSES & ERROR FIX STROKE ── */
+#generateLoadingPanel .generate-success-icon {
+  width: 80px;
+  height: 80px;
+  background: #f0fdf4 !important;
+  border: 3px solid var(--ink) !important;
+  border-radius: 50% !important;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 0.5rem;
+  box-shadow: 6px 6px 0 rgba(22, 163, 74, 0.15);
+  animation: gen-success-pop 350ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+#generateLoadingPanel .generate-success-icon svg {
+  width: 48px !important;
+  height: 48px !important;
+  display: block !important;
+  overflow: visible !important;
+}
+
+#generateLoadingPanel .generate-success-icon svg circle { display: none !important; }
+
+#generateLoadingPanel .generate-success-icon svg path {
+  fill: none !important;
+  stroke: #16a34a !important;
+  stroke-width: 6px !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  stroke-dasharray: 80 !important;
+  stroke-dashoffset: 0 !important;
+}
+
+#generateLoadingPanel .generate-error-icon {
+  width: 80px;
+  height: 80px;
+  background: #fef2f2 !important;
+  border: 3px solid var(--ink) !important;
+  border-radius: 50% !important;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 0.5rem;
+  box-shadow: 6px 6px 0 rgba(220, 38, 38, 0.15);
+}
+#generateLoadingPanel .generate-error-icon svg { width: 46px; height: 46px; }
+#generateLoadingPanel .generate-error-icon svg path:first-child { fill: none !important; }
+#generateLoadingPanel .generate-error-icon svg path {
+  fill: none !important;
+  stroke: #dc2626 !important;
+  stroke-width: 6px !important;
+  stroke-linecap: round !important;
+}
+
+/* ── 8. TYPOGRAPHY & TEXT BADGE ── */
+#generateLoadingPanel .generate-loader-copy {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+}
+
+#generateLoadingPanel .generate-eyebrow {
+  margin: 0;
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+#generateLoadingPanel .generate-loader-copy h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+#generateLoadingPanel .generate-loader-copy p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+}
+
+#generateLoadingPanel .generate-progress-text {
+  margin-top: 0.5rem;
+  padding: 0.4rem 1rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  background: #ffffff;
+  color: #1547d2;
+  font-size: 0.85rem;
+  font-weight: 900;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+/* ── 9. ERROR ACTIONS BUTTONS ── */
+#generateLoadingPanel .generate-error-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+#generateLoadingPanel .generate-error-actions button {
+  padding: 0.5rem 1.2rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+#generateLoadingPanel .generate-error-actions .btn-outline-custom { background: #fff; color: #48546b; }
+#generateLoadingPanel .generate-error-actions .btn-primary-custom { background: #1547d2; color: #fff; }
+
+/* ── 10. KEYFRAMES ANIMASI ── */
+@keyframes gen-card-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes gen-success-pop {
+  from { opacity: 0; transform: scale(0.7); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes gen-led-blink {
+  0%, 100% { opacity: 1; background: #10b981; }
+  50%      { opacity: 0.4; background: #047857; }
+}
