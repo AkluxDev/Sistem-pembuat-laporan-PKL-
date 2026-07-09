@@ -1,0 +1,50 @@
+<div class="modal fade download-modal" id="modalDownloadFormat" tabindex="-1"
+    aria-labelledby="modalDownloadFormatLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content download-modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalDownloadFormatLabel">
+                    <i class="bi bi-cloud-arrow-down-fill me-2 text-primary"></i>Pilih
+                    Format Unduhan
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="download-choice-grid">
+                    <button type="button" class="download-choice download-pdf" onclick="downloadGenerated('pdf')">
+                        <span class="download-logo" aria-hidden="true">
+                            <svg viewBox="0 0 64 64" role="img" focusable="false">
+                                <path fill="#fff" d="M12 4h28l12 12v44H12z" />
+                                <path fill="#ffd8d8" d="M40 4v12h12z" />
+                                <path fill="#dc2626" d="M8 30h48v18H8z" />
+                                <text x="32" y="43" text-anchor="middle" font-size="14"
+                                    font-family="Arial, sans-serif" font-weight="700" fill="#fff">
+                                    PDF
+                                </text>
+                            </svg>
+                        </span>
+                        <span class="download-choice-text">
+                            <strong>Unduh PDF</strong>
+                            <small>Format siap cetak</small>
+                        </span>
+                    </button>
+                    <button type="button" class="download-choice download-word" onclick="downloadGenerated('docx')">
+                        <span class="download-logo" aria-hidden="true">
+                            <svg viewBox="0 0 64 64" role="img" focusable="false">
+                                <path fill="#fff" d="M12 6h30l10 10v42H12z" />
+                                <path fill="#cfe4ff" d="M42 6v10h10z" />
+                                <rect x="7" y="25" width="30" height="24" rx="3" fill="#2563eb" />
+                                <path fill="#fff"
+                                    d="M14 32h4l2.2 9 2.7-9h3l2.7 9 2.2-9h4l-4 13h-3.8l-2.6-8.2-2.6 8.2H18z" />
+                            </svg>
+                        </span>
+                        <span class="download-choice-text">
+                            <strong>Unduh Word</strong>
+                            <small>Format .docx editable</small>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

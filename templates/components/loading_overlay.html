@@ -1,0 +1,84 @@
+<!-- generate-loading-panel: overlay progress pembuatan laporan -->
+<div class="generate-loading-panel d-none" id="generateLoadingPanel" data-state="idle" aria-live="polite"
+    aria-label="Status pembuatan laporan">
+    <div class="generate-loader-card" role="dialog" aria-modal="true" aria-labelledby="generateLoaderTitle">
+        <div class="generate-state generate-state-loading">
+            <div class="generate-printer-scene" aria-hidden="true">
+                <div class="generate-printer">
+                    <div class="printer-paper-window">
+                        <div class="printer-paper" id="generateProgressPaper">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                    <div class="printer-top">
+                        <div class="printer-cartridge"></div>
+                        <div class="printer-light"></div>
+                    </div>
+                    <div class="printer-body">
+                        <div class="printer-slot"></div>
+                        <div class="printer-keys">
+                            <span></span><span></span><span></span><span></span>
+                            <span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="generate-loader-copy">
+                <p class="generate-eyebrow">Generate laporan</p>
+                <h3 id="generateLoaderTitle">Sedang membuat laporan...</h3>
+                <p id="generateProgressMessage">Mempersiapkan dokumen...</p>
+                <div class="generate-progress-text">
+                    Progress <span id="generateProgressValue">0</span>%
+                </div>
+            </div>
+        </div>
+
+        <div class="generate-state generate-state-success" aria-hidden="true">
+            <div class="generate-success-icon" aria-hidden="true">
+                <svg viewBox="0 0 64 64" role="img" focusable="false">
+                    <circle cx="32" cy="32" r="28"></circle>
+                    <path d="M20 33.5 28.2 41 45 23"></path>
+                </svg>
+            </div>
+            <div class="generate-loader-copy">
+                <p class="generate-eyebrow">Selesai</p>
+                <h3>Dokumen berhasil dibuat</h3>
+                <p>Laporan PKL berhasil digenerate dan siap diunduh.</p>
+            </div>
+        </div>
+
+        <div class="generate-state generate-state-error" aria-hidden="true">
+            <div class="generate-error-icon" aria-hidden="true">
+                <svg viewBox="0 0 64 64" role="img" focusable="false">
+                    <path d="M32 8 58 54H6L32 8Z"></path>
+                    <path d="M32 24v14"></path>
+                    <path d="M32 46h.01"></path>
+                </svg>
+            </div>
+            <div class="generate-loader-copy">
+                <p class="generate-eyebrow">Generate gagal</p>
+                <h3>Dokumen belum bisa dibuat</h3>
+                <p id="generateErrorMessage">
+                    Terjadi kesalahan saat membuat laporan.
+                </p>
+            </div>
+            <div class="generate-error-actions">
+                <button type="button" class="btn btn-outline-custom" onclick="
+            window.closeGenerateOverlay && window.closeGenerateOverlay()
+          ">
+                    Tutup
+                </button>
+                <button type="button" class="btn btn-primary-custom" onclick="
+            window.retryGenerateDocument && window.retryGenerateDocument()
+          ">
+                    Coba Lagi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

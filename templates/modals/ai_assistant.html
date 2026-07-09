@@ -1,0 +1,122 @@
+<!-- Modal AI Assistant Prompt -->
+<div class="modal fade" id="modalAiAssistant" tabindex="-1" aria-labelledby="modalAiAssistantLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h6 class="modal-title fw-bold" id="modalAiAssistantLabel">
+                    <i class="bi bi-stars me-2 text-warning"></i>Asisten AI Laporan
+                    PKL
+                </h6>
+                <button type="button" class="btn-close btn-sm" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-3">
+                <div id="aiWarningAlert" class="alert alert-warning py-2 small mb-2" style="display: none">
+                    <i class="bi bi-exclamation-triangle me-1"></i>API Key belum
+                    disetup. Atur di <strong>AI Setup</strong>.
+                </div>
+
+                <!-- Mode: Automation vs Copy -->
+                <div class="mb-2">
+                    <label class="form-label fw-semibold mb-1 small">Mode Output</label>
+                    <div class="btn-group btn-group-sm w-100" role="group">
+                        <input type="radio" class="btn-check" name="aiOutputMode" id="aiModeAuto" value="auto"
+                            checked />
+                        <label class="btn btn-outline-primary" for="aiModeAuto">
+                            <i class="bi bi-robot me-1"></i>Otomatis
+                            <small class="text-muted">(insert langsung)</small>
+                        </label>
+                        <input type="radio" class="btn-check" name="aiOutputMode" id="aiModeCopy" value="copy" />
+                        <label class="btn btn-outline-primary" for="aiModeCopy">
+                            <i class="bi bi-clipboard me-1"></i>Salin Teks
+                            <small class="text-muted">(manual)</small>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label fw-semibold mb-1 small">Jenis Konten</label>
+                        <select id="aiActionType" class="form-select form-select-sm">
+                            <option value="paragraf">📝 Paragraf</option>
+                            <option value="subbab">📄 Sub-bab + isi</option>
+                            <option value="bab">📚 BAB lengkap</option>
+                            <option value="list">📋 List poin</option>
+                            <option value="gambar">🖼️ Gambar + caption</option>
+                            <option value="table">📊 Tabel</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label fw-semibold mb-1 small">Target BAB / Sub-bab</label>
+                        <select id="aiTargetBab" class="form-select form-select-sm">
+                            <option value="">— Otomatis (BAB/subbab aktif) —</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label fw-semibold mb-1 small">Topik / Instruksi</label>
+                    <textarea id="aiPrompt" class="form-control form-control-sm" rows="3"
+                        placeholder="Contoh: Buat paragraf latar belakang tentang pentingnya PKL bagi siswa SMK jurusan TKJ..."></textarea>
+                </div>
+
+                <!-- Hasil AI + Tombol Copy/Insert -->
+                <div id="aiResultBox" style="display: none" class="mt-2">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <label class="form-label fw-semibold mb-0 small text-success">
+                            <i class="bi bi-check-circle me-1"></i>Hasil AI
+                        </label>
+                        <div class="d-flex align-items-center gap-2">
+                            <span id="aiCopyStatus" class="text-success small fw-semibold"></span>
+                            <button type="button" id="btnAiInsert" class="btn btn-sm btn-primary px-3"
+                                onclick="window.insertAiResultToEditor()" style="display: none">
+                                <i class="bi bi-file-earmark-plus me-1"></i> Insert ke
+                                Editor
+                            </button>
+                            <button type="button" id="btnAiCopy" class="btn btn-sm btn-success px-3"
+                                onclick="window.copyAiResult()" style="display: none">
+                                <i class="bi bi-clipboard me-1"></i> Salin Teks
+                            </button>
+                        </div>
+                    </div>
+                    <div id="aiResultText" class="p-3 rounded border bg-light" style="
+              max-height: 260px;
+              overflow-y: auto;
+              white-space: pre-wrap;
+              font-size: 0.85rem;
+              line-height: 1.6;
+              font-family: &quot;Times New Roman&quot;, serif;
+              color: #1a1a1a;
+            "></div>
+                    <div class="form-text mt-1">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Mode <strong>Otomatis</strong> akan langsung insert ke editor.
+                        Mode <strong>Salin Teks</strong> hanya menampilkan hasil.
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex gap-1 px-3 py-1 border-top bg-light" style="font-size: 0.7rem">
+                <span class="text-muted me-1">Aksi Cepat:</span>
+                <button type="button" class="btn btn-sm btn-outline-warning py-0 px-2"
+                    onclick="window.reviewWithAI()" title="Review teks yang dipilih">
+                    <i class="bi bi-chat-square-text me-1"></i>Review
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-info py-0 px-2" onclick="window.expandWithAI()"
+                    title="Kembangkan teks">
+                    <i class="bi bi-arrows-expand me-1"></i>Kembangkan
+                </button>
+                <span class="text-muted ms-1">| Pilih paragraf dulu, lalu klik</span>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">
+                    Tutup
+                </button>
+                <button type="button" class="btn btn-sm btn-warning" id="btnAiGenerate"
+                    onclick="window.generateAiContent()">
+                    <span class="spinner-border spinner-border-sm d-none me-1" id="aiSpinner" role="status"></span>
+                    <i class="bi bi-magic me-1" id="aiIcon"></i> Generate
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

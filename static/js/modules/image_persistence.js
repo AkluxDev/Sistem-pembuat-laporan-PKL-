@@ -51,101 +51,81 @@ const IMG_PLACEHOLDER = 'data:image/svg+xml;base64,' + btoa(`
 export const ImageStore = {
 
   /**
-   * Simpan File/Blob gambar sebagai base64 ke localStorage.
-   * Jika gambar terlalu besar, di-resize otomatis sebelum disimpan.
-   *
-   * @param {string} imgId   — ID unik gambar (diambil dari node.imgId)
-   * @param {File|Blob} file — file gambar yang diupload
-   * @returns {Promise<string>} base64 data URL yang disimpan
+   * Simpan File/Blob gambar ke SERVER.
+   * Melakukan kompresi client-side sebelum upload.
+   * Return hash SHA-256 yang dikembalikan server.
    */
   async save(imgId, file) {
-    if (!imgId || !file) throw new Error('imgId dan file wajib ada');
+    if (!file) throw new Error('File wajib ada');
 
-    let base64;
+    let uploadBlob = file;
 
-    // Coba resize jika terlalu besar
-    if (file.size > IMG_MAX_BYTES || file.type === 'image/bmp') {
-      base64 = await _resizeAndEncode(file);
-    } else {
-      base64 = await _readAsBase64(file);
-    }
-
-    // Cek kuota sebelum simpan
-    const quota = _checkStorageQuota();
-    if (!quota.ok) {
-      // Coba cleanup orphans dulu
-      _pruneOldImages();
-      const retry = _checkStorageQuota();
-      if (!retry.ok) {
-        console.warn('[ImageStore] Storage nearly full:', quota.message);
-        // Still try to save — may fail, but give user a warning
-        try {
-          const { showToast } = await import('./toast.js');
-          showToast(quota.message, 'warning', 8000);
-        } catch (_) {}
-      }
-    }
-
-    // Simpan ke localStorage
-    try {
-      localStorage.setItem(IMG_LS_PREFIX + imgId, base64);
-    } catch (e) {
-      // localStorage penuh — coba cleanup gambar lama dulu
-      _pruneOldImages();
+    // Kompresi jika bukan GIF (GIF jangan dikompres canvas karena jadi diam)
+    if (file.type !== 'image/gif') {
       try {
-        localStorage.setItem(IMG_LS_PREFIX + imgId, base64);
-      } catch (e2) {
-        console.error('[ImageStore] localStorage penuh bahkan setelah cleanup:', e2);
-        throw new Error('Penyimpanan lokal penuh. Hapus beberapa gambar lama.');
+        const base64 = await _resizeAndEncode(file);
+        const res = await fetch(base64);
+        uploadBlob = await res.blob();
+        console.log(`[ImageStore] Compressed: ${(file.size/1024).toFixed(1)}KB -> ${(uploadBlob.size/1024).toFixed(1)}KB`);
+      } catch (e) {
+        console.warn('[ImageStore] Gagal kompresi, upload file asli:', e);
       }
     }
 
-    return base64;
+    const formData = new FormData();
+    formData.append('image', uploadBlob, file.name);
+
+    const res = await fetch('/api/images/upload', {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'X-CSRFToken': document.querySelector('meta[name="csrf-token"]')?.content 
+                      || document.querySelector('[name="_csrf_token"]')?.value 
+                      || ''
+      }
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Gagal upload ke server');
+
+    // Simpan pemetaan imgId -> hash di localStorage agar survive refresh
+    localStorage.setItem(IMG_LS_PREFIX + imgId, data.hash);
+    
+    return data.hash;
   },
 
   /**
-   * Ambil base64 gambar dari localStorage.
-   *
-   * @param {string} imgId
-   * @returns {string|null} base64 data URL atau null jika tidak ada
+   * Ambil URL gambar (server-side).
    */
   get(imgId) {
     if (!imgId) return null;
-    return localStorage.getItem(IMG_LS_PREFIX + imgId) ?? null;
+    const hash = localStorage.getItem(IMG_LS_PREFIX + imgId);
+    if (!hash) return null;
+    return `/api/images/${hash}`;
   },
 
   /**
-   * Hapus gambar dari localStorage.
-   *
-   * @param {string} imgId
+   * Ambil URL langsung jika kita sudah punya hash.
    */
+  getUrlByHash(hash) {
+    return hash ? `/api/images/${hash}` : null;
+  },
+
   remove(imgId) {
     if (!imgId) return;
     localStorage.removeItem(IMG_LS_PREFIX + imgId);
   },
 
-  /**
-   * Cek apakah gambar ada di localStorage.
-   */
   has(imgId) {
-    return !!this.get(imgId);
+    return !!localStorage.getItem(IMG_LS_PREFIX + imgId);
   },
 
-  /**
-   * Ambil semua imgId yang tersimpan di localStorage.
-   */
   listAll() {
     return Object.keys(localStorage)
       .filter(k => k.startsWith(IMG_LS_PREFIX))
       .map(k => k.slice(IMG_LS_PREFIX.length));
   },
 
-  /**
-   * Hapus semua gambar yang imgId-nya tidak ada di docState aktif.
-   * Dipanggil saat generate untuk cleanup.
-   *
-   * @param {string[]} activeImgIds — array imgId yang masih dipakai
-   */
   pruneOrphans(activeImgIds) {
     const all = this.listAll();
     const activeSet = new Set(activeImgIds);
@@ -287,39 +267,41 @@ export async function handleGambarUpload(file, node, renderImageFn, renderSideba
     return;
   }
 
+  // ID unik transien untuk UI
   const imgId = `img_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
   try {
-    // Simpan ke localStorage sebagai base64 (survive refresh)
-    const base64 = await ImageStore.save(imgId, file);
+    // Tampilkan loading state jika ada logic-nya di builder
+    // (di sini kita hanya update state)
 
-    // Simpan ke IndexedDB juga untuk backward compat (opsional)
-    try {
-      const { saveImage } = await import('./image_db.js');
-      await saveImage(imgId, file);
-    } catch (_) { /* image_db opsional */ }
+    // Simpan ke SERVER, dapatkan HASH (save() sudah melakukan kompresi)
+    const imgHash = await ImageStore.save(imgId, file);
 
-    // Simpan ke state — INI YANG PENTING
+    // Update state node
     node.imgId   = imgId;
-    node.imgData = base64;          // base64 langsung di state
+    node.imgHash = imgHash;         
+    node.imgData = '';               // KOSONGKAN base64 agar DB tidak bengkak
     node.imgMeta = {
       name:   file.name,
       type:   file.type,
       size:   file.size,
-      width:  0,   // diisi setelah load
+      width:  0,
       height: 0,
+      uploaded_at: new Date().toISOString()
     };
 
-    // Dapatkan dimensi asli
-    _getImageDimensions(base64).then(dims => {
+    const serverUrl = ImageStore.getUrlByHash(imgHash);
+
+    // Dapatkan dimensi untuk disimpan di meta (untuk aspec ratio di DOCX)
+    _getImageDimensions(serverUrl).then(dims => {
       if (node.imgMeta) {
         node.imgMeta.width  = dims.width;
         node.imgMeta.height = dims.height;
       }
     });
 
-    // Render preview langsung dari base64 (tidak perlu async IndexedDB)
-    _injectImagePreview(node.id, base64);
+    // Render preview via server URL
+    _injectImagePreview(node.id, serverUrl);
     renderSidebarFn?.();
 
   } catch (err) {
@@ -341,23 +323,20 @@ export async function handleGambarUpload(file, node, renderImageFn, renderSideba
 export function restoreGambarPreview(node) {
   if (!node || node.type !== 'gambar') return;
 
-  // Node baru yang belum punya gambar — jangan tampilkan error state
-  if (!node.imgId && !node.imgData) return;
+  // Node baru yang belum punya gambar
+  if (!node.imgId && !node.imgHash && !node.imgData) return;
 
-  const base64 = node.imgData || ImageStore.get(node.imgId);
+  // Prioritas: 1. imgHash (server), 2. imgId (local cache), 3. imgData (legacy base64)
+  const serverUrl = node.imgHash ? ImageStore.getUrlByHash(node.imgHash) : null;
+  const localUrl  = ImageStore.get(node.imgId);
+  const finalUrl  = serverUrl || localUrl || node.imgData;
 
-  if (!base64) {
-    // imgId ada tapi data tidak ditemukan — baru boleh tampilkan error
+  if (!finalUrl) {
     _showImageErrorState(node.id);
     return;
   }
 
-  // Pastikan imgData selalu ada di state (patch kalau belum)
-  if (!node.imgData && base64) {
-    node.imgData = base64;
-  }
-
-  _injectImagePreview(node.id, base64);
+  _injectImagePreview(node.id, finalUrl);
 }
 
 /**
@@ -397,19 +376,16 @@ export async function handleListItemImageUpload(listId, itemId, file, findNodeFn
   const imgId = `img_li_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
   try {
-    const base64 = await ImageStore.save(imgId, file);
-
-    try {
-      const { saveImage } = await import('./image_db.js');
-      await saveImage(imgId, file);
-    } catch (_) {}
+    const imgHash = await ImageStore.save(imgId, file);
+    const serverUrl = ImageStore.getUrlByHash(imgHash);
 
     item.imgId   = imgId;
-    item.imgData = base64;
+    item.imgHash = imgHash;
+    item.imgData = ''; // KOSONGKAN base64
     item.imgMeta = { name: file.name, type: file.type, size: file.size };
 
-    // Inject preview langsung — tidak perlu full renderEditor
-    _injectListItemImagePreview(itemId, base64);
+    // Inject preview langsung
+    _injectListItemImagePreview(itemId, serverUrl);
 
   } catch (err) {
     console.error('[handleListItemImageUpload]', err);
@@ -429,13 +405,14 @@ export async function handleListItemImageUpload(listId, itemId, file, findNodeFn
 export function restoreAllListItemImages(items) {
   const restore = (arr) => {
     for (const item of (arr || [])) {
-      if (item.imgId || item.imgData) {
-        const base64 = item.imgData || ImageStore.get(item.imgId);
-        if (base64) {
-          if (!item.imgData) item.imgData = base64; // patch state
-          _injectListItemImagePreview(item.id, base64);
+      if (item.imgId || item.imgHash || item.imgData) {
+        const serverUrl = item.imgHash ? ImageStore.getUrlByHash(item.imgHash) : null;
+        const localUrl  = ImageStore.get(item.imgId);
+        const finalUrl  = serverUrl || localUrl || item.imgData;
+
+        if (finalUrl) {
+          _injectListItemImagePreview(item.id, finalUrl);
         } else {
-          // Tampilkan error state ringan
           const el = document.querySelector(`.list-item-img-preview[data-item-id="${item.id}"]`);
           if (el) el.alt = 'Gambar tidak tersedia';
         }
@@ -558,35 +535,102 @@ function _getImageDimensions(base64) {
  *
  * @param {Array} nodes
  */
+/**
+ * Pastikan semua node gambar di tree memiliki referensi yang benar.
+ * Jika node punya imgHash, imgData harus kosong.
+ *
+ * @param {Array} nodes
+ */
 export function hydrateImageData(nodes) {
   const walk = (arr) => {
     for (const node of (arr || [])) {
-      // Node gambar utama
-      if (node.type === 'gambar' && node.imgId && !node.imgData) {
-        const stored = ImageStore.get(node.imgId);
-        if (stored) node.imgData = stored;
+      if (node.type === 'gambar') {
+        // Jika ada hash, kita pakai hash. Jangan biarkan imgData mengotori state.
+        if (node.imgHash) {
+          node.imgData = '';
+        } else if (node.imgId && !node.imgData) {
+          // Backward compat: ambil dari localStorage cache jika ada
+          const stored = ImageStore.get(node.imgId);
+          if (stored && !stored.startsWith('/api/images/')) {
+            node.imgData = stored;
+          }
+        }
       }
 
-      // List items yang punya gambar
       if (node.type === 'list') {
         _hydrateListItems(node.items);
       }
 
-      walk(node.children);
+      if (node.children) walk(node.children);
     }
   };
 
   const _hydrateListItems = (items) => {
     for (const item of (items || [])) {
-      if (item.imgId && !item.imgData) {
+      if (item.imgHash) {
+        item.imgData = '';
+      } else if (item.imgId && !item.imgData) {
         const stored = ImageStore.get(item.imgId);
-        if (stored) item.imgData = stored;
+        if (stored && !stored.startsWith('/api/images/')) {
+          item.imgData = stored;
+        }
       }
-      _hydrateListItems(item.children);
+      if (item.children) _hydrateListItems(item.children);
     }
   };
 
   walk(nodes);
+}
+
+/**
+ * Migrasi gambar LEGACY (base64) ke server-side hash storage.
+ * Mencari node yang punya imgData (base64) tapi belum punya imgHash.
+ */
+export async function migrateLegacyImages(nodes, renderSidebarFn) {
+  let migratedCount = 0;
+
+  const walk = async (arr) => {
+    for (const node of (arr || [])) {
+      // Cek node gambar
+      if ((node.type === 'gambar' || node.imgId) && node.imgData && node.imgData.startsWith('data:image') && !node.imgHash) {
+        try {
+          console.log(`[Migrate] Migrating legacy image ${node.imgId || node.id}...`);
+          const res = await fetch('/api/images/migrate-base64', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': document.querySelector('meta[name="csrf-token"]')?.content || ''
+            },
+            body: JSON.stringify({
+              data: node.imgData,
+              filename: node.imgMeta?.name || 'migrated_image.jpg',
+              mimetype: node.imgMeta?.type || 'image/jpeg'
+            })
+          });
+          const data = await res.json();
+          if (res.ok && data.hash) {
+            node.imgHash = data.hash;
+            node.imgData = ''; // Bersihkan base64 setelah migrasi sukses
+            migratedCount++;
+            console.log(`[Migrate] Success: ${data.hash}`);
+          }
+        } catch (e) {
+          console.error('[Migrate] Failed:', e);
+        }
+      }
+      
+      if (node.children) await walk(node.children);
+      if (node.items) {
+        for (const it of node.items) await walk([it]);
+      }
+    }
+  };
+
+  await walk(nodes);
+  if (migratedCount > 0) {
+    console.log(`[Migrate] Total migrated: ${migratedCount} images`);
+    renderSidebarFn?.();
+  }
 }
 
 // ─── Restore entry point ──────────────────────────────────────────────────────

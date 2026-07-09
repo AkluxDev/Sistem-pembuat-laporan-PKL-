@@ -43,3 +43,35 @@ class Document(db.Model):
         index=True,
     )
     last_autosave = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+
+class Image(db.Model):
+    """
+    Persistent, deduplicated image storage.
+
+    - Every image is identified by its SHA-256 hash (unique across all users).
+    - Deduplication: uploading the same file multiple times stores it only once on disk.
+    - Ownership: user_id tracks who originally uploaded the image.
+    - Cleanup: last_used_at allows finding truly orphaned images.
+    """
+    __tablename__ = "images"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    # ── Identity ──────────────────────────────────────────────────────────────
+    hash = db.Column(db.String(64), unique=True, nullable=False, index=True)
+    stored_filename = db.Column(db.String(255), nullable=False)   # hash.ext on disk
+    original_filename = db.Column(db.String(255), nullable=True)  # original upload name
+
+    # ── Ownership ─────────────────────────────────────────────────────────────
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True, index=True)
+
+    # ── Metadata ──────────────────────────────────────────────────────────────
+    mimetype = db.Column(db.String(100), nullable=True)
+    size = db.Column(db.Integer, nullable=True)   # bytes on disk (compressed)
+    width = db.Column(db.Integer, nullable=True)  # pixels
+    height = db.Column(db.Integer, nullable=True) # pixels
+
+    # ── Timestamps ────────────────────────────────────────────────────────────
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    last_used_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=True)

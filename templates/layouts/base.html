@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    {% include 'partials/head.html' %}
+</head>
+
+<body data-authenticated="{{ 'true' if current_user.is_authenticated else 'false' }}"
+    data-login-url="{{ url_for('google_login') }}">
+    <div id="ai-agent-shell">
+        <div id="ai-agent-main">
+            {% block content %}{% endblock %}
+        </div>
+        {% include 'sections/ai_agent_sidebar.html' %}
+    </div>
+
+    {% include 'partials/scripts.html' %}
+    <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>

@@ -1,0 +1,40 @@
+<div class="modal fade" id="Template_Laporan" tabindex="-1" aria-labelledby="Template_LaporanLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content doodle-modal">
+            
+            <div class="modal-header doodle-header">
+                <h5 class="modal-title doodle-title" id="Template_LaporanLabel">
+                    <i class="bi bi-file-earmark-text-fill me-2"></i>Template / Contoh Laporan
+                </h5>
+                <button type="button" class="btn-close" style="border: 2px solid #000; opacity: 1;" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <div class="modal-body p-4">
+                
+                <div class="doodle-card mb-0">
+                    <div class="doodle-card-title">📁 Upload Template / Contoh Laporan</div>
+                    <p class="small text-muted mb-3 fw-bold">
+                        Biar AI gak ngawur dan tahu persis format yang kamu mau, upload file template atau contoh laporan di sini!
+                    </p>
+                    
+                    <label for="aiKnowledgeFile" class="doodle-upload-zone" id="doodleDropZone">
+                        <i class="bi bi-cloud-arrow-up-fill text-info" style="font-size: 3rem; -webkit-text-stroke: 1.5px black;"></i>
+                        <h5 class="mt-2 fw-extrabold mb-1" style="font-weight:900;">SERET / KLIK FILE CONTOH</h5>
+                        <span class="text-muted fw-bold" style="font-size: 0.8rem;">PDF, DOCX, TXT (Maks. 5MB)</span>
+                        <input type="file" id="aiKnowledgeFile" accept=".pdf,.doc,.docx,.txt">
+                    </label>
+                    
+                    <div id="uploadStatus" class="doodle-status-text text-center">Menunggu file laporan... 👀</div>
+                </div>
+
+            </div>
+            
+            <div class="modal-footer" style="border-top: 3px solid #000; background-color: #f8f9fa; justify-content: center;">
+                <button type="button" class="btn btn-doodle-secondary px-4 py-2" data-bs-dismiss="modal">
+                    Tutup Jendela
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>

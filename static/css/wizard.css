@@ -1,0 +1,158 @@
+.wizard-panel {
+  position: relative;
+  top: auto;
+  z-index: 1;
+  padding: 1rem 2rem; /* lebih compact */
+  border-radius: 20px;
+  margin-bottom: 0.45rem;
+  isolation: isolate;
+}
+
+.wizard-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.wizard-panel-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.wizard-panel-subtitle {
+  margin: 0.2rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+.wizard-scroll-wrapper {
+  overflow-x: auto;
+  padding-bottom: 0.1rem;
+  scrollbar-width: none;
+}
+
+.wizard-scroll-wrapper::-webkit-scrollbar {
+  display: none;
+}
+
+.wizard-progress {
+  display: flex;
+  align-items: center;
+  min-width: max-content;
+  gap: 0.25rem;
+}
+
+.wizard-step-wrapper {
+  display: flex;
+  align-items: center;
+}
+
+.wizard-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 84px; /* agak lebih besar */
+  gap: 0.24rem;
+  cursor: pointer;
+}
+
+.wizard-step-circle {
+  width: 34px; /* agak lebih besar */
+  height: 34px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: transform var(--transition), color var(--transition), border-color var(--transition), background var(--transition);
+}
+
+.wizard-step-label {
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  text-align: center;
+  line-height: 1.1;
+}
+
+.wizard-step.active .wizard-step-circle,
+.wizard-step.done .wizard-step-circle {
+  color: #fff;
+  border-color: transparent;
+}
+
+.wizard-step.active .wizard-step-circle {
+  background: var(--primary-soft);
+  border-color: rgba(21, 71, 210, 0.35);
+  color: var(--primary);
+  box-shadow: none; /* hindari glow tebal */
+  transform: translateY(0);
+}
+
+.wizard-step.done .wizard-step-circle {
+  background: rgba(16, 163, 74, 0.10);
+  border-color: rgba(16, 163, 74, 0.22);
+  color: #16a34a;
+  box-shadow: none;
+}
+
+.wizard-step.active .wizard-step-label {
+  color: var(--primary);
+  font-weight: 900;
+}
+
+.wizard-step.done .wizard-step-label {
+  color: rgba(16, 163, 74, 0.85);
+}
+
+.wizard-connector {
+  width: 36px;
+  height: 2px;
+  margin: 0 0.06rem 0.58rem; /* sedikit lebih lega */
+  border-radius: 999px;
+  background: var(--border);
+  transition: background var(--transition);
+}
+
+.wizard-connector.done {
+  background: var(--success);
+}
+
+.wizard-connector.active {
+  background: var(--primary);
+}
+
+.compact-step-indicator {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 18px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.compact-step-indicator strong {
+  color: var(--primary);
+}
+
+.wizard-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid rgba(196, 208, 229, 0.85);
+}

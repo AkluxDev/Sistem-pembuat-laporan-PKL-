@@ -1,0 +1,167 @@
+/* ============================================================
+   dropdown-doodle.css — Profil Premium Hand-Drawn Style
+   Tema: Sketsa Tinta, Garis Berlebih, Asimetris
+   ============================================================ */
+
+/* ── 1. VARIABEL & FONT (Mewarisi tema dari Loading) ── */
+.dropdown {
+  --ink: #2e2520;       /* Warna tinta cokelat gelap sketsa */
+  --ink-light: rgba(46, 37, 32, 0.35); /* Warna tinta bayangan */
+  --primary: #1547d2;   /* Biru aksen */
+  --danger: #dc2626;    /* Merah logout */
+  --bg-paper: #ffffff;
+  
+  font-family: 'Comic Sans MS', 'Chalkboard SE', 'Marker Felt', 'Inter', sans-serif;
+}
+
+/* ── 2. TOMBOL TOGGLE PROFIL ── */
+.nav-profile-toggle {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  padding: 4px !important;
+  border-radius: 8px;
+}
+
+/* Efek sedikit miring saat dihover ala kertas disenggol */
+.nav-profile-toggle:hover {
+  transform: rotate(-2deg) scale(1.02);
+}
+
+/* Avatar dengan potongan bulat tidak sempurna (Doodle Circle) */
+.profile-avatar {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border: 2.5px solid var(--ink);
+  /* Border radius acak agar tidak bulat sempurna */
+  border-radius: 45% 55% 40% 60% / 55% 45% 60% 40%;
+  box-shadow: 3px 3px 0 rgba(46, 37, 32, 0.15);
+  transition: border-radius 0.3s ease;
+}
+
+.nav-profile-toggle:hover .profile-avatar {
+  border-radius: 55% 45% 60% 40% / 45% 55% 40% 60%; /* Berubah bentuk saat dihover */
+}
+
+.profile-name {
+  color: var(--ink);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.profile-chevron {
+  color: var(--ink);
+  font-weight: bold;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Memutar panah saat dropdown terbuka */
+.nav-profile-toggle[aria-expanded="true"] .profile-chevron {
+  transform: rotate(180deg) translateY(-2px);
+}
+
+/* ── 3. KOTAK MENU DROPDOWN (BENTUK KERTAS CORETAN) ── */
+.dropdown-menu-premium {
+  background-color: var(--bg-paper) !important;
+  border: 2.5px solid var(--ink) !important;
+  /* Bentuk kotak asimetris */
+  border-radius: 25px 10px 20px 12px / 10px 20px 12px 25px !important;
+  box-shadow: 6px 6px 0 rgba(46, 37, 32, 0.15) !important;
+  padding: 12px 8px !important;
+  margin-top: 12px !important;
+  min-width: 220px;
+  position: relative;
+}
+
+/* Efek garis ganda berlebih (Scribble double outline) di belakang menu */
+.dropdown-menu-premium::after {
+  content: '';
+  position: absolute;
+  inset: -6px -4px -5px -6px;
+  border: 1.5px solid var(--ink-light);
+  border-radius: 12px 25px 10px 20px / 20px 10px 25px 12px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Animasi Muncul Dropdown Khas Pop-up Kartun */
+.dropdown-menu-premium.show {
+  animation: doodle-dropdown-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* ── 4. HEADER DROPDOWN (NAMA & EMAIL) ── */
+.dropdown-user-header {
+  padding: 4px 12px 8px;
+  transform: rotate(-1deg); /* Teks sedikit miring */
+}
+
+.dropdown-user-header .fw-bold {
+  color: var(--ink) !important;
+  font-size: 1.05rem;
+  font-weight: 900 !important;
+}
+
+.dropdown-user-header .text-muted {
+  color: #64748b !important;
+  font-family: sans-serif; /* Email dibiarkan sans-serif agar mudah dibaca */
+}
+
+/* ── 5. GARIS PEMISAH (DIVIDER CORETAN) ── */
+.dropdown-menu-premium .dropdown-divider {
+  border-top: 2px dashed var(--ink-light);
+  opacity: 1;
+  margin: 8px 10px;
+  transform: rotate(0.5deg);
+}
+
+/* ── 6. ITEM MENU (EFEK STABILO SAAT HOVER) ── */
+.dropdown-menu-premium .dropdown-item {
+  color: var(--ink);
+  font-weight: 700;
+  /* Bentuk background hover tidak rapi */
+  border-radius: 15px 5px 10px 4px / 5px 10px 4px 15px;
+  padding: 8px 12px;
+  margin: 2px 4px;
+  width: calc(100% - 8px);
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+}
+
+/* Efek saat item di-hover: bergeser ke kanan dan miring sedikit */
+.dropdown-menu-premium .dropdown-item:hover {
+  background-color: #eff6ff; /* Warna biru muda ala stabilo */
+  color: var(--primary);
+  transform: translateX(4px) rotate(1deg);
+}
+
+/* Khusus tombol Logout (Merah) */
+.dropdown-menu-premium .dropdown-item.text-danger:hover {
+  background-color: #fef2f2;
+  color: var(--danger) !important;
+  transform: translateX(4px) rotate(-1deg);
+}
+
+/* ── 7. ICON DI DALAM ITEM MENU ── */
+.dropdown-menu-premium .dropdown-item i {
+  font-size: 1.1rem;
+  color: var(--ink-light) !important; /* Icon sedikit pudar di awal */
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+/* Icon bergoyang saat baris di-hover */
+.dropdown-menu-premium .dropdown-item:hover i {
+  color: inherit !important; /* Mengikuti warna teks saat di-hover */
+  transform: scale(1.15) rotate(-8deg);
+}
+
+/* ── 8. KEYFRAMES ANIMASI ── */
+@keyframes doodle-dropdown-in {
+  from { 
+    opacity: 0; 
+    transform: translateY(15px) scale(0.9) rotate(-3deg); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0) scale(1) rotate(0deg); 
+  }
+}

@@ -1,0 +1,26 @@
+<div class="modal fade" id="modalResetData" tabindex="-1" aria-labelledby="modalResetDataLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger" id="modalResetDataLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Konfirmasi
+                    Hapus Data
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Apakah Anda yakin ingin menghapus <strong>semua input</strong> yang
+                telah Anda isi? Data yang dihapus tidak dapat dikembalikan lagi, dan
+                lembar kerja akan kembali kosong dari awal.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    Batal
+                </button>
+                <button type="button" class="btn btn-danger" onclick="hapusSemuaData()">
+                    Ya, Hapus Semua
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,4 +1,4 @@
-﻿"""
+"""
 Flask App â€” Sistem Laporan PKL  v2.1 (fixed)
 
 FIX:
@@ -28,8 +28,11 @@ import tempfile
 from werkzeug.utils import secure_filename
 from core.doc_generator import generate_laporan_pkl
 from core.pdf_generator import generate_pdf_from_docx
-from models import db, Document, User
+from models import db, Document, User, Image
+import hashlib
 from dotenv import load_dotenv
+# Import Blueprint Asisten AI
+from ai.backend.routes import ai_blueprint
 
 load_dotenv()
 
@@ -39,9 +42,13 @@ FLASK_SECRET_KEY = os.getenv("FLASK_SECRET_KEY")
 
 app = Flask(__name__, static_folder='static', static_url_path='/static')
 
+app.register_blueprint(ai_blueprint)
+
 BASE_DIR   = os.path.dirname(os.path.abspath(__file__))
 UPLOAD_DIR = os.path.join(BASE_DIR, 'uploads')
+PERSISTENT_IMG_DIR = os.path.join(UPLOAD_DIR, 'images')
 os.makedirs(UPLOAD_DIR, exist_ok=True)
+os.makedirs(PERSISTENT_IMG_DIR, exist_ok=True)
 
 app.config['SECRET_KEY'] = os.environ.get('FLASK_SECRET_KEY', 'dev-change-this-secret-key')
 app.config['SQLALCHEMY_DATABASE_URI'] = f"sqlite:///{os.path.join(BASE_DIR, 'database.db')}"
@@ -60,7 +67,8 @@ ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp'}
 
 # FIX: 20 MB cukup. Base64 dari 5 MB file â‰ˆ 6.7 MB di JSON.
 # Beberapa file TTD + cover = ~20 MB aman.
-app.config['MAX_CONTENT_LENGTH'] = 20 * 1024 * 1024
+# FIX: 2GB Limit. Sangat besar, dibantu dengan kompresi gambar di client-side.
+app.config['MAX_CONTENT_LENGTH'] = 2000 * 1024 * 1024
 
 db.init_app(app)
 
@@ -121,7 +129,12 @@ def inject_template_globals():
 
 
 def _is_csrf_exempt_endpoint(endpoint):
-    return endpoint in {'google_callback', 'index', 'health', 'not_found', 'internal_error'}
+    if not endpoint:
+        return False
+    return (
+        endpoint in {'google_callback', 'index', 'health', 'not_found', 'internal_error'} or
+        'ai_agent_backend' in endpoint
+    )
 
 
 @app.before_request
@@ -402,8 +415,19 @@ def api_documents_update(document_id):
 @login_required
 def api_documents_delete(document_id):
     document = _current_user_document_or_404(document_id)
+    content = _json_loads_safe(document.content_json)
+
+    # Collect hashes from this document before deletion
+    hashes_in_doc = _collect_image_hashes(content)
+    app.logger.info(f"[IMAGE] Deleting document {document_id}, found {len(hashes_in_doc)} image hashes")
+
     db.session.delete(document)
     db.session.commit()
+
+    # Clean up orphaned images (not referenced by any other document)
+    if hashes_in_doc:
+        _cleanup_orphaned_images(hashes_in_doc, skip_document_id=document_id)
+
     return jsonify({'success': True})
 
 
@@ -472,6 +496,8 @@ def preview():
         return jsonify({"html": html})
 
     except Exception as e:
+        if isinstance(e, __import__('werkzeug.exceptions').exceptions.HTTPException):
+            raise
         app.logger.exception("Error saat generate preview")
         return jsonify({"html": f"<p class='text-danger'>Error: {str(e)}</p>"})
 
@@ -547,6 +573,9 @@ def generate(file_format='docx'):
         )
 
     except Exception as e:
+        # Jika e adalah HTTPException (seperti 413), biarkan ia lewat agar ditangani errorhandler global
+        if isinstance(e, __import__('werkzeug.exceptions').exceptions.HTTPException):
+            raise
         app.logger.exception("Error saat generate laporan")
         return jsonify({"error": f"Terjadi kesalahan: {str(e)}"}), 500
 
@@ -598,6 +627,269 @@ def cleanup_uploads():
             pass
 
     return jsonify({"removed": removed, "message": f"{removed} file dihapus"})
+
+
+# ═══════════════════════════════════════════════════════════════
+#  IMAGE UTILITIES
+# ═══════════════════════════════════════════════════════════════
+
+def _collect_image_hashes(content_json: dict) -> set:
+    """Recursively collect all imgHash values from a document's content_json."""
+    hashes = set()
+
+    def _walk(obj):
+        if isinstance(obj, dict):
+            h = obj.get('imgHash')
+            if h and isinstance(h, str) and len(h) == 64:
+                hashes.add(h)
+            for v in obj.values():
+                _walk(v)
+        elif isinstance(obj, list):
+            for item in obj:
+                _walk(item)
+
+    _walk(content_json)
+    return hashes
+
+
+def _cleanup_orphaned_images(hashes: set, skip_document_id: int = None):
+    """
+    Delete physical files and DB records for image hashes that are no longer
+    referenced by any document (excluding skip_document_id which was just deleted).
+    """
+    for img_hash in hashes:
+        # Check if any remaining document references this hash
+        all_docs = Document.query.all()
+        still_used = False
+        for doc in all_docs:
+            if doc.id == skip_document_id:
+                continue
+            if img_hash in (doc.content_json or ''):
+                still_used = True
+                break
+
+        if not still_used:
+            img = Image.query.filter_by(hash=img_hash).first()
+            if img:
+                filepath = os.path.join(PERSISTENT_IMG_DIR, img.stored_filename)
+                _cleanup_file(filepath)
+                db.session.delete(img)
+                app.logger.info(f"[IMAGE] Deleted orphaned image: {img_hash[:16]}... ({img.stored_filename})")
+            else:
+                # Try to remove file if DB record is missing
+                for fn in os.listdir(PERSISTENT_IMG_DIR):
+                    if fn.startswith(img_hash):
+                        _cleanup_file(os.path.join(PERSISTENT_IMG_DIR, fn))
+                        app.logger.info(f"[IMAGE] Deleted orphaned file (no DB record): {fn}")
+
+    try:
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        app.logger.error(f"[IMAGE] Error during orphan cleanup commit: {e}")
+
+
+def _get_image_dimensions(img_bytes: bytes):
+    """Get (width, height) using Pillow, or (None, None) if unavailable."""
+    try:
+        from PIL import Image as PILImage
+        import io
+        img = PILImage.open(io.BytesIO(img_bytes))
+        return img.width, img.height
+    except Exception:
+        return None, None
+
+
+# ═══════════════════════════════════════════════════════════════
+#  DEDUPLICATED IMAGE STORAGE SYSTEM
+# ═══════════════════════════════════════════════════════════════
+
+@app.route('/api/images/upload', methods=['POST'])
+@login_required
+def api_images_upload():
+    """
+    Upload image, compute SHA-256, deduplicate, and store once.
+    Returns hash + metadata for use as a lightweight reference.
+    """
+    if 'image' not in request.files:
+        return jsonify({"error": "Field 'image' tidak ditemukan"}), 400
+
+    file = request.files['image']
+    if not file.filename:
+        return jsonify({"error": "Tidak ada file yang dipilih"}), 400
+
+    if not allowed_file(file.filename):
+        return jsonify({"error": "Format tidak didukung"}), 400
+
+    img_bytes = file.read()
+    if len(img_bytes) > 10 * 1024 * 1024:
+        return jsonify({"error": "Ukuran gambar maksimal 10MB"}), 400
+
+    img_hash = hashlib.sha256(img_bytes).hexdigest()
+    app.logger.info(f"[IMAGE] Upload request: {file.filename} ({len(img_bytes)} bytes), hash={img_hash[:16]}...")
+
+    # Deduplication: check existing record
+    existing = Image.query.filter_by(hash=img_hash).first()
+    if existing:
+        app.logger.info(f"[IMAGE] Deduplicated — already stored as {existing.stored_filename}")
+        # Update ownership if not set
+        if existing.user_id is None:
+            existing.user_id = current_user.id
+        existing.last_used_at = datetime.utcnow()
+        db.session.commit()
+        return jsonify({
+            "success": True,
+            "hash": img_hash,
+            "width": existing.width,
+            "height": existing.height,
+            "size": existing.size,
+            "url": url_for('api_images_get', img_hash=img_hash, _external=True)
+        })
+
+    # New image — save physical file
+    ext = (file.filename.rsplit('.', 1)[1].lower()) if '.' in file.filename else 'jpg'
+    stored_filename = f"{img_hash}.{ext}"
+    filepath = os.path.join(PERSISTENT_IMG_DIR, stored_filename)
+
+    with open(filepath, 'wb') as f:
+        f.write(img_bytes)
+    app.logger.info(f"[IMAGE] Stored new image: {stored_filename}")
+
+    # Get dimensions
+    width, height = _get_image_dimensions(img_bytes)
+
+    # Save metadata to DB
+    new_img = Image(
+        hash=img_hash,
+        stored_filename=stored_filename,
+        original_filename=file.filename,
+        user_id=current_user.id,
+        mimetype=file.mimetype,
+        size=len(img_bytes),
+        width=width,
+        height=height,
+        created_at=datetime.utcnow(),
+        last_used_at=datetime.utcnow(),
+    )
+    db.session.add(new_img)
+    db.session.commit()
+    app.logger.info(f"[IMAGE] DB record created for {img_hash[:16]}... ({width}x{height})")
+
+    return jsonify({
+        "success": True,
+        "hash": img_hash,
+        "width": width,
+        "height": height,
+        "size": len(img_bytes),
+        "url": url_for('api_images_get', img_hash=img_hash, _external=True)
+    })
+
+
+@app.route('/api/images/<img_hash>')
+@login_required
+def api_images_get(img_hash):
+    """
+    Serve image by hash. Requires authentication.
+    Any logged-in user can view images they reference in their documents.
+    """
+    app.logger.debug(f"[IMAGE] Serve request for hash={img_hash[:16]}...")
+
+    img = Image.query.filter_by(hash=img_hash).first()
+    if not img:
+        # Fallback: scan folder if DB record is missing
+        app.logger.warning(f"[IMAGE] No DB record for hash={img_hash[:16]}..., scanning folder")
+        for ext in ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp']:
+            path = os.path.join(PERSISTENT_IMG_DIR, f"{img_hash}.{ext}")
+            if os.path.isfile(path):
+                app.logger.info(f"[IMAGE] Found file without DB record: {img_hash}.{ext}")
+                return send_file(path)
+        app.logger.error(f"[IMAGE] Image not found: {img_hash[:16]}...")
+        return jsonify({"error": "Gambar tidak ditemukan"}), 404
+
+    # Serve from stored_filename
+    filepath = os.path.join(PERSISTENT_IMG_DIR, img.stored_filename)
+    if not os.path.isfile(filepath):
+        # Try to find file with any extension starting with hash
+        found = next((f for f in os.listdir(PERSISTENT_IMG_DIR) if f.startswith(img_hash)), None)
+        if not found:
+            app.logger.error(f"[IMAGE] Physical file missing: {img.stored_filename}")
+            return jsonify({"error": "File fisik hilang"}), 404
+        filepath = os.path.join(PERSISTENT_IMG_DIR, found)
+
+    # Update last_used_at
+    try:
+        img.last_used_at = datetime.utcnow()
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+
+    return send_file(filepath, mimetype=img.mimetype or 'image/jpeg')
+
+
+@app.route('/api/images/migrate-base64', methods=['POST'])
+@login_required
+def api_images_migrate_base64():
+    """
+    Migrate a legacy base64 image to server-side hash storage.
+    Accepts: { "data": "data:image/...;base64,...", "filename": "...", "mimetype": "..." }
+    Returns same response as /api/images/upload.
+    """
+    import base64 as b64lib
+    data = request.get_json(silent=True) or {}
+    raw = data.get('data', '')
+
+    if not raw or not raw.startswith('data:'):
+        return jsonify({"error": "Field 'data' harus berupa data URI base64 (data:image/...;base64,...)"}), 400
+
+    try:
+        header, payload = raw.split(',', 1)
+        img_bytes = b64lib.b64decode(payload + '==')
+    except Exception as e:
+        return jsonify({"error": f"Gagal decode base64: {e}"}), 400
+
+    if len(img_bytes) > 10 * 1024 * 1024:
+        return jsonify({"error": "Ukuran gambar maksimal 10MB"}), 400
+
+    img_hash = hashlib.sha256(img_bytes).hexdigest()
+    filename = data.get('filename', 'migrated.jpg')
+    ext = filename.rsplit('.', 1)[-1].lower() if '.' in filename else 'jpg'
+    mimetype = data.get('mimetype') or f'image/{ext}'
+    app.logger.info(f"[IMAGE] migrate-base64: {filename} -> hash={img_hash[:16]}...")
+
+    # Deduplication
+    existing = Image.query.filter_by(hash=img_hash).first()
+    if existing:
+        existing.last_used_at = datetime.utcnow()
+        db.session.commit()
+        return jsonify({
+            "success": True, "hash": img_hash,
+            "width": existing.width, "height": existing.height, "size": existing.size,
+            "url": url_for('api_images_get', img_hash=img_hash, _external=True)
+        })
+
+    stored_filename = f"{img_hash}.{ext}"
+    filepath = os.path.join(PERSISTENT_IMG_DIR, stored_filename)
+    with open(filepath, 'wb') as f:
+        f.write(img_bytes)
+
+    width, height = _get_image_dimensions(img_bytes)
+
+    new_img = Image(
+        hash=img_hash, stored_filename=stored_filename,
+        original_filename=filename, user_id=current_user.id,
+        mimetype=mimetype, size=len(img_bytes),
+        width=width, height=height,
+        created_at=datetime.utcnow(), last_used_at=datetime.utcnow(),
+    )
+    db.session.add(new_img)
+    db.session.commit()
+    app.logger.info(f"[IMAGE] migrate-base64: stored {stored_filename} ({width}x{height})")
+
+    return jsonify({
+        "success": True, "hash": img_hash,
+        "width": width, "height": height, "size": len(img_bytes),
+        "url": url_for('api_images_get', img_hash=img_hash, _external=True)
+    })
 
 
 @app.route('/health', methods=['GET'])
@@ -776,7 +1068,10 @@ def api_knowledge_delete(filename):
 
 @app.errorhandler(413)
 def request_too_large(_):
-    return jsonify({"error": "Ukuran file terlalu besar. Maksimal 20 MB total."}), 413
+    limit_mb = app.config['MAX_CONTENT_LENGTH'] // (1024 * 1024)
+    return jsonify({
+        "error": f"Ukuran data yang dikirim terlalu besar. Maksimal total data adalah {limit_mb} MB (termasuk gambar base64). Tips: Kurangi jumlah atau ukuran gambar."
+    }), 413
 
 
 @app.errorhandler(404)

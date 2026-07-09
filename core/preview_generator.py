@@ -180,6 +180,11 @@ def generate_preview_html(data: dict) -> str:
                         if text:
                             line += f' {html_mod.escape(text)}'
                         parts.append(f'<div class="list-item" style="padding-left:{indent}cm;">{line}</div>')
+                        for img in images:
+                            cap = img.get("caption", "")
+                            parts.append('<div class="image-placeholder"><em>[Gambar]</em></div>')
+                            if cap:
+                                parts.append(f'<div class="caption">{html_mod.escape(cap)}</div>')
 
         parts.append('<div class="page-break">— Ganti Halaman —</div>')
 
@@ -201,7 +206,8 @@ def _walk_list_preview(items, style="1.", level=0):
         label = _list_label(style, index)
         title = sanitize_inline_text(item.get("judul") or item.get("title") or "")
         text = sanitize_inline_text(item.get("teks") or item.get("text") or "")
-        rows.append((level, label, title, text))
+        images = item.get("gambar_items") or []
+        rows.append((level, label, title, text, images))
         for nested in item.get("anak", []) or item.get("children", []):
             if isinstance(nested, dict):
                 rows.extend(_walk_list_preview(

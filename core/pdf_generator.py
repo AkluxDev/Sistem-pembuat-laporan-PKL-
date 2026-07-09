@@ -62,7 +62,12 @@ def _try_convert_to_pdf(docx_bytes: bytes) -> bytes | None:
 
 def _convert_with_libreoffice(docx_bytes: bytes) -> bytes | None:
     """Convert DOCX to PDF using LibreOffice headless mode."""
-    lo_path = shutil.which('libreoffice') or shutil.which('soffice')
+    default_lo_path = r"C:\Program Files\LibreOffice\program\soffice.exe"
+    if os.path.exists(default_lo_path):
+        lo_path = default_lo_path
+    else:
+        lo_path = shutil.which('libreoffice') or shutil.which('soffice')
+
     if not lo_path:
         return None
 

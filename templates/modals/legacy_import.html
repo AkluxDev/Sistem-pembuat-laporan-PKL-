@@ -1,0 +1,31 @@
+<div class="modal fade" id="modalLegacyImport" tabindex="-1" aria-labelledby="modalLegacyImportLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLegacyImportLabel">
+                    <i class="bi bi-arrow-repeat me-2 text-warning"></i>Draft lokal
+                    ditemukan
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">
+                    Ada draft lama di browser ini. Anda dapat mengimpornya ke akun
+                    Google agar bisa dipulihkan dari perangkat lain.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    Nanti
+                </button>
+                <button type="button" class="btn btn-warning" onclick="
+            window.importLegacyDraftToAccount &&
+              window.importLegacyDraftToAccount()
+          ">
+                    Import ke Akun Saya
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

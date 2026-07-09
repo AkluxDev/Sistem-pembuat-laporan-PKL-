@@ -62,13 +62,15 @@ def _normalize_nested_list(item):
         nested_children = item.get("children", [])
 
     image_items = item.get("gambar_items") or []
-    if item.get("imgId") or item.get("data") or item.get("imgData"):
+    # ROOT FIX: also check imgHash — server-side hash replaces base64 imgData
+    if item.get("imgId") or item.get("data") or item.get("imgData") or item.get("imgHash"):
         image_items = [
             *image_items,
             {
                 "type": "gambar",
                 "imgId": item.get("imgId", ""),
-                "data": item.get("data") or item.get("imgData") or item.get("image") or item.get("src"),
+                "imgHash": item.get("imgHash") or "",
+                "data": item.get("data") or item.get("imgData") or item.get("image") or item.get("src") or "",
                 "caption": item.get("caption", ""),
             },
         ]
@@ -85,11 +87,17 @@ def _normalize_nested_list(item):
             {
                 "type": "gambar",
                 "imgId": sanitize_inline_text(image.get("imgId", "")),
-                "data": image.get("data") or image.get("imgData") or image.get("image") or image.get("src"),
+                "imgHash": sanitize_inline_text(image.get("imgHash", "")),
+                "data": image.get("data") or image.get("imgData") or image.get("image") or image.get("src") or "",
                 "caption": sanitize_inline_text(image.get("caption", "")),
             }
             for image in image_items
-            if isinstance(image, dict) and (image.get("data") or sanitize_inline_text(image.get("imgId", "")))
+            # ROOT FIX: include images that have a hash OR base64 data
+            if isinstance(image, dict) and (
+                image.get("data")
+                or image.get("imgHash")
+                or sanitize_inline_text(image.get("imgId", ""))
+            )
         ],
         "anak": [
             nested_normalized
@@ -129,7 +137,11 @@ def _normalize_content(content):
         "teks": _sanitize_multiline_text(content.get("teks", "")),
         "judul": sanitize_inline_text(content.get("judul", "")),
         "caption": sanitize_inline_text(content.get("caption", "")),
-        "data": content.get("data") or content.get("image") or content.get("src"),
+        # ROOT FIX: preserve imgHash through normalization
+        "imgHash": sanitize_inline_text(content.get("imgHash") or ""),
+        "imgData": content.get("imgData") or content.get("data") or content.get("image") or content.get("src") or "",
+        # Keep legacy 'data' field for backward compat with old docs
+        "data": content.get("imgData") or content.get("data") or content.get("image") or content.get("src") or "",
     }
     if content_type == "tabel":
         normalized["headers"] = [sanitize_inline_text(header) for header in content.get("headers", [])]
@@ -198,7 +210,8 @@ def _normalize_data(data: dict) -> dict:
     normalized["lampiran"] = [
         {
             "teks": _sanitize_multiline_text(item.get("teks", "")),
-            "data": item.get("data") or item.get("image"),
+            "imgHash": item.get("imgHash") or "",
+            "data": item.get("imgData") or item.get("data") or item.get("image") or "",
         }
         for item in normalized.get("lampiran", [])
         if isinstance(item, dict)
@@ -281,9 +294,10 @@ def _split_bab_title(judul_bab: str, index: int):
     upper = _re.sub(r'\s*[-–—]\s*', ' ', upper).strip()
 
     # Pola 1: "BAB <angka_atau_romawi> <judul>"
-    # \d+ HARUS dicoba sebelum pattern Romawi agar "1" tidak salah diparse
+    # Urutkan romawi dari terpanjang ke terpendek agar pencocokan parsial tidak terjadi.
+    # Gunakan \b agar hanya mencocokkan satu kata utuh.
     m = _re.match(
-        r'^BAB\s+(\d+|I{1,3}|IV|VI{0,3}|IX|XI{0,2}|XII)\s*(.*)',
+        r'^BAB\s+(\d+|VIII|VII|XII|III|XI|IX|IV|VI|II|V|X|I)\b\s*(.*)',
         upper
     )
     if m:
@@ -293,7 +307,7 @@ def _split_bab_title(judul_bab: str, index: int):
 
     # Pola 2: "<angka_atau_romawi> <judul>" (tanpa kata "BAB")
     m2 = _re.match(
-        r'^(\d+|I{1,3}|IV|VI{0,3}|IX|XI{0,2}|XII)\s+(.*)',
+        r'^(\d+|VIII|VII|XII|III|XI|IX|IV|VI|II|V|X|I)\b\s+(.*)',
         upper
     )
     if m2:
@@ -460,7 +474,7 @@ class ProfessionalPKLGenerator:
     def build_cover(self):
         title_specs = [
             ("LAPORAN", True, 20, 8),
-            ("PRAKTIK KERJA LAPANGAN (PKL)", True, 18, 8),
+            ("PRAKTIK KERJA LAPANGAN (PRAKERIN)", True, 18, 8),
             (f"DI {self.data.get('nama_instansi', '').upper()}", True, 18, 26),
         ]
         for text, bold, size, after in title_specs:
@@ -559,6 +573,7 @@ class ProfessionalPKLGenerator:
         """Membangun isi laporan dengan Heading ter-unifikasi."""
         items = self.data.get("isi_laporan", [])
         for bab_index, bab in enumerate(items, start=1):
+            self.images.set_chapter(bab_index)
             label_bab, judul_bab = _split_bab_title(bab.get("judul_bab", ""), bab_index)
 
             # Combine BAB I and TITLE into one paragraph for a single TOC entry.
@@ -601,8 +616,9 @@ class ProfessionalPKLGenerator:
         if content_type == "gambar":
             caption  = content.get("caption", "")
             img_data = (
-                content.get("data") or
+                content.get("imgHash") or
                 content.get("imgData") or
+                content.get("data") or
                 content.get("image") or
                 content.get("src") or
                 content.get("imgId")
@@ -647,6 +663,7 @@ class ProfessionalPKLGenerator:
 
             for image in item.get("gambar_items", []):
                 img_data = (
+                    image.get("imgHash") or
                     image.get("data") or
                     image.get("imgData") or
                     image.get("image") or

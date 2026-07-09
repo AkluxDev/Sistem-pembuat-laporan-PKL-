@@ -1,15 +1,8 @@
-# Python
-__pycache__/
-*.pyc
-
-# Virtual Environment
-.venv/
-
-# Database
-database.db
-
-# Environment Variables
-.env
-
-# Flask
-instance/
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example

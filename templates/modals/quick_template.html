@@ -1,0 +1,108 @@
+<!-- Modal Quick Template -->
+<div class="modal fade" id="modalQuickTemplate" tabindex="-1" aria-labelledby="modalQuickTemplateLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalQuickTemplateLabel">
+                    <i class="bi bi-layout-text-sidebar-reverse me-2 text-primary"></i>Template Laporan Cepat
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-3">
+                    Pilih template di bawah ini untuk menambahkan struktur standar
+                    secara otomatis ke Laporan Anda.
+                </p>
+                <style>
+                    .template-card {
+                        transition: all 0.2s;
+                        cursor: pointer;
+                    }
+
+                    .template-card:hover {
+                        transform: translateY(-2px);
+                        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+                    }
+                </style>
+                <p class="small text-muted mb-3">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Jika BAB sudah ada, template akan
+                    <strong>melanjutkan ke BAB tersebut</strong> and hanya menambahkan
+                    sub-bab yang belum ada.
+                </p>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="card h-100 border-primary template-card" data-template="bab1"
+                            onclick="window.insertTemplate('bab1')" style="cursor: pointer">
+                            <div class="card-body">
+                                <h6
+                                    class="card-title text-primary d-flex justify-content-between align-items-center">
+                                    <span><i class="bi bi-1-circle me-2"></i>BAB I —
+                                        Pendahuluan</span>
+                                    <span class="badge bg-success" data-template-badge="bab1"
+                                        style="display: none; font-size: 0.7rem"></span>
+                                </h6>
+                                <p class="card-text small text-muted mb-0">
+                                    Latar Belakang, Tujuan, Manfaat, Waktu &amp; Tempat
+                                    Pelaksanaan
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100 border-success template-card" data-template="bab2"
+                            onclick="window.insertTemplate('bab2')" style="cursor: pointer">
+                            <div class="card-body">
+                                <h6
+                                    class="card-title text-success d-flex justify-content-between align-items-center">
+                                    <span><i class="bi bi-2-circle me-2"></i>BAB II — Profil
+                                        Instansi</span>
+                                    <span class="badge bg-success" data-template-badge="bab2"
+                                        style="display: none; font-size: 0.7rem"></span>
+                                </h6>
+                                <p class="card-text small text-muted mb-0">
+                                    Sejarah, Visi &amp; Misi, Struktur Organisasi, Bidang
+                                    Usaha
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100 border-warning template-card" data-template="bab3"
+                            onclick="window.insertTemplate('bab3')" style="cursor: pointer">
+                            <div class="card-body">
+                                <h6
+                                    class="card-title text-warning d-flex justify-content-between align-items-center">
+                                    <span><i class="bi bi-3-circle me-2"></i>BAB III —
+                                        Pelaksanaan PKL</span>
+                                    <span class="badge bg-success" data-template-badge="bab3"
+                                        style="display: none; font-size: 0.7rem"></span>
+                                </h6>
+                                <p class="card-text small text-muted mb-0">
+                                    Deskripsi Kegiatan, Hasil, Kendala &amp; Cara Mengatasi
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100 border-info template-card" data-template="bab4"
+                            onclick="window.insertTemplate('bab4')" style="cursor: pointer">
+                            <div class="card-body">
+                                <h6 class="card-title text-info d-flex justify-content-between align-items-center">
+                                    <span><i class="bi bi-4-circle me-2"></i>BAB IV —
+                                        Penutup</span>
+                                    <span class="badge bg-success" data-template-badge="bab4"
+                                        style="display: none; font-size: 0.7rem"></span>
+                                </h6>
+                                <p class="card-text small text-muted mb-0">
+                                    Kesimpulan &amp; Saran
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

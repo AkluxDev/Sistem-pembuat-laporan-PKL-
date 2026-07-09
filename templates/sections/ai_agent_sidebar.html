@@ -1,0 +1,165 @@
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<div class="ai-agent-wrapper elegant-theme" id="aiAgentWrapper">
+  <button class="ai-agent-handle elegant-element ai-fab-pro" id="aiAgentHandle" type="button"
+    aria-controls="aiAgentPanel" aria-expanded="false" title="Buka Asisten AI">
+    <span class="ai-content-wrapper">
+      <span class="ai-agent-handle-icon ai-icon-pro" aria-hidden="true">
+        <i class="bi bi-stars"></i>
+      </span>
+      <span class="ai-agent-handle-label ai-text-pro">TANYA NARA</span>
+      <!-- Dynamic Unread Badge -->
+      <span class="nara-unread-badge" id="aiAgentUnreadBadge" style="display: none;">0</span>
+      <i class="bi bi-chevron-left ai-agent-handle-chevron ai-chevron-hidden"></i>
+    </span>
+  </button>
+
+  <div class="ai-agent-overlay" id="aiAgentOverlay"></div>
+
+  <aside class="ai-agent-panel shadow-sm elegant-box nara-panel" id="aiAgentPanel" aria-hidden="true"
+    aria-label="Asisten AI Laporan PKL">
+    <div class="ai-agent-panel-inner">
+
+      <header class="ai-agent-header nara-header">
+        <div class="ai-agent-identity">
+          <span class="ai-agent-avatar nara-avatar" aria-hidden="true">
+            <i class="bi bi-stars text-white"></i>
+          </span>
+          <div class="ai-agent-identity-text">
+            <p class="ai-agent-title m-0 nara-title">Nara</p>
+            <p class="ai-agent-status m-0 nara-status" id="aiAgentStatus">
+              <span class="ai-agent-status-dot" id="aiAgentStatusDot"></span>
+              <span id="aiAgentStatusText">Asisten Laporan PKL</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="ai-agent-header-actions">
+          <button class="btn elegant-icon-btn nara-action-btn" id="aiAgentReset" type="button" title="Percakapan baru">
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+          <button class="btn elegant-icon-btn nara-action-btn" id="aiAgentClose" type="button" title="Tutup panel">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="ai-agent-body nara-body" id="aiAgentBody" style="position: relative;">
+        <!-- Drag and Drop Overlay inside panel -->
+        <div class="ai-drop-zone" id="aiAgentDropZone" style="display: none;">
+          <div class="text-center">
+            <i class="bi bi-cloud-arrow-up" style="font-size: 36px; color: #4f46e5;"></i>
+            <p class="m-0 mt-2 font-weight-bold">Lepaskan file untuk mengunggah</p>
+            <p class="m-0 text-muted" style="font-size: 11px;">Gambar, PDF, Word, atau Dokumen Teks</p>
+          </div>
+        </div>
+
+        <div class="ai-agent-empty nara-empty-state" id="aiAgentEmptyState">
+          <div class="nara-empty-icon-wrapper" aria-hidden="true">
+            <i class="bi bi-stars"></i>
+          </div>
+          <h3 class="ai-agent-empty-title nara-greeting">Halo! Saya Nara.</h3>
+          <p class="ai-agent-empty-desc nara-desc">
+            Asisten cerdas yang siap membantu merapikan, merangkum, dan menyusun laporan PKL Anda menjadi lebih profesional.
+          </p>
+
+          <!-- Dynamic Suggestion Category Tabs -->
+          <div class="nara-category-tabs mt-3 d-flex justify-content-center gap-1" id="naraCategoryTabs">
+            <button class="btn btn-sm btn-category active" data-category="umum" type="button">Umum</button>
+            <button class="btn btn-sm btn-category" data-category="struktur" type="button">Struktur</button>
+            <button class="btn btn-sm btn-category" data-category="bahasa" type="button">Bahasa</button>
+          </div>
+
+          <div class="ai-agent-suggestions mt-3 nara-suggestions" id="aiAgentSuggestions">
+            <button class="btn elegant-btn-outline nara-prompt-pill" type="button" data-ai-agent-suggestion="Buatkan kerangka Bab 1">
+              <i class="bi bi-magic"></i> Buatkan kerangka Bab 1
+            </button>
+            <button class="btn elegant-btn-outline nara-prompt-pill" type="button" data-ai-agent-suggestion="Rapikan tata bahasa saya">
+              <i class="bi bi-journal-text"></i> Rapikan tata bahasa saya
+            </button>
+            <button class="btn elegant-btn-outline nara-prompt-pill" type="button" data-ai-agent-suggestion="Ide untuk kesimpulan">
+              <i class="bi bi-lightbulb"></i> Ide untuk kesimpulan
+            </button>
+          </div>
+        </div>
+
+        <div class="ai-agent-messages" id="aiAgentMessages" role="log" aria-live="polite">
+          <div class="ai-agent-msg from-ai elegant-chat-bubble-ai nara-bubble-ai mb-3">
+            Hai! Aku Nara ✨. Ceritakan kegiatan PKL kamu hari ini, dan aku akan bantu menyusunnya ke dalam laporanmu.
+          </div>
+        </div>
+
+        <div class="ai-agent-typing elegant-typing-indicator nara-typing" id="aiAgentTyping" style="display: none;">
+          <span class="elegant-typing-dots">
+            <i></i><i></i><i></i>
+          </span>
+        </div>
+      </div>
+
+      <footer class="ai-agent-footer nara-footer">
+        <!-- Floating Mentions List -->
+        <div class="nara-mentions-popup" id="naraMentionsPopup" style="display: none;">
+          <div class="nara-mentions-header"><i class="bi bi-bookmark-star-fill text-warning"></i> Sisipkan Konteks Laporan</div>
+          <div class="nara-mentions-list" id="naraMentionsList">
+            <!-- Dynamic elements like @Bab1, @Bab2, etc. -->
+          </div>
+        </div>
+
+        <!-- Stop / Continue Streaming Controls -->
+        <div class="nara-streaming-control-bar" id="naraStreamingControlBar" style="display: none;">
+          <button class="btn btn-sm nara-stream-btn stop" id="aiAgentStopGenerating" type="button">
+            <i class="bi bi-stop-circle-fill"></i> Hentikan Generasi
+          </button>
+          <button class="btn btn-sm nara-stream-btn continue" id="aiAgentContinueGenerating" type="button" style="display: none;">
+            <i class="bi bi-play-circle-fill"></i> Lanjutkan Menulis
+          </button>
+        </div>
+
+        <!-- Attachment preview area above form -->
+        <div class="ai-agent-attachment-preview-bar" id="aiAgentAttachmentPreviewBar"></div>
+
+        <form class="ai-agent-input-row elegant-input-wrapper nara-input-form" id="aiAgentForm" onsubmit="return false;">
+
+          <div class="ai-agent-attach-wrapper">
+            <button class="btn p-0 ai-agent-attach-btn elegant-btn-circle nara-attach-btn" id="aiAgentAttachBtn" type="button"
+              aria-label="Menu Lampiran" title="Tambah lampiran">
+              <i class="bi bi-plus-lg"></i>
+            </button>
+
+            <div class="ai-agent-attach-menu elegant-popup-menu nara-popup" id="aiAgentAttachMenu">
+              <button type="button" class="ai-agent-attach-item elegant-menu-item" id="aiAgentBtnUploadImage">
+                <i class="bi bi-image me-2"></i> Upload Gambar
+              </button>
+              <button type="button" class="ai-agent-attach-item elegant-menu-item" id="aiAgentBtnUploadDoc">
+                <i class="bi bi-file-earmark-text me-2"></i> Upload Dokumen
+              </button>
+            </div>
+          </div>
+
+          <input type="file" id="aiAgentAttachImage" class="d-none" accept="image/*" multiple>
+          <input type="file" id="aiAgentAttachDoc" class="d-none" accept=".pdf,.doc,.docx,.txt" multiple>
+
+          <textarea class="ai-agent-input form-control bg-transparent shadow-none elegant-textarea nara-textarea" id="aiAgentInput"
+            rows="1" maxlength="4000" placeholder="Tanya Nara sesuatu atau ketik @..."></textarea>
+
+          <!-- Voice dictation button -->
+          <button class="btn p-0 ai-agent-voice-btn" id="aiAgentVoiceBtn" type="button" title="Dikte Suara (Simulasi)">
+            <i class="bi bi-mic"></i>
+          </button>
+
+          <button class="btn elegant-btn-send ai-agent-send nara-send-btn" id="aiAgentSend" type="submit" aria-label="Kirim pesan">
+            <i class="bi bi-arrow-up"></i> </button>
+        </form>
+        <div class="d-flex justify-content-between align-items-center mt-2 px-1">
+          <p class="ai-agent-hint m-0 text-muted nara-hint">
+            Tekan <strong>Enter</strong> untuk kirim &bull; <strong>Shift+Enter</strong> untuk baris baru
+          </p>
+          <span id="aiAgentCharCounter" class="text-muted" style="font-size: 11px;">0/4000</span>
+        </div>
+      </footer>
+
+    </div>
+  </aside>
+
+  <div class="nara-toast-container" id="naraToastContainer"></div>
+</div>

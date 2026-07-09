@@ -1,0 +1,57 @@
+<div class="modal fade" id="modalDocuments" tabindex="-1" aria-labelledby="modalDocumentsLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="modalDocumentsLabel">
+                        <i class="bi bi-folder2-open me-2 text-primary"></i>Dokumen Saya
+                    </h5>
+                    <p class="small text-muted mb-0">
+                        Semua laporan tersimpan berdasarkan akun Google Anda.
+                    </p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="
+              window.createCloudDocument && window.createCloudDocument()
+            ">
+                        <i class="bi bi-plus-circle me-1"></i>Dokumen Baru
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="
+              window.exportCurrentBackup && window.exportCurrentBackup()
+            ">
+                        <i class="bi bi-download me-1"></i>Export Backup
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="
+              document.getElementById('backupImportInput') &&
+                document.getElementById('backupImportInput').click()
+            ">
+                        <i class="bi bi-upload me-1"></i>Import Backup
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle document-table">
+                        <thead>
+                            <tr>
+                                <th>Judul</th>
+                                <th>Dibuat</th>
+                                <th>Terakhir diubah</th>
+                                <th>Status</th>
+                                <th class="text-end">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="documentsTableBody">
+                            <tr>
+                                <td colspan="5" class="text-muted text-center py-4">
+                                    Memuat dokumen...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

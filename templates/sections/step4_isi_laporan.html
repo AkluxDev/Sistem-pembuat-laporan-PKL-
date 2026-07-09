@@ -1,0 +1,125 @@
+<div class="step-panel" id="step4">
+    <div class="step-header">
+        <div class="step-heading">
+            <div class="step-icon"><i class="bi bi-file-text"></i></div>
+            <div>
+                <span class="step-meta">Step 04</span>
+                <p class="step-title">Isi Laporan</p>
+            </div>
+        </div>
+        <div class="builder-stats">
+            <div class="builder-stat-pill">
+                <i class="bi bi-book"></i>
+                <span id="isiBabCount">0 BAB</span>
+            </div>
+            <div class="builder-stat-pill">
+                <i class="bi bi-journal-text"></i>
+                <span id="isiSubCount">0 Sub BAB</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="builder-container">
+        <div class="builder-layout">
+            <!-- Sidebar Tree -->
+            <aside class="builder-sidebar" id="builderSidebar">
+                <div class="builder-sidebar-header">
+                    <span
+                        class="font-900 border-start border-primary border-4 ps-2 small">STRUKTUR
+                        LAPORAN</span>
+                    <button type="button" class="btn-add-bab" onclick="window.quickAdd('bab')">
+                        <i class="bi bi-plus-circle-fill"></i> BAB
+                    </button>
+                </div>
+                <div id="editorEmptyState" class="builder-sidebar-empty">
+                    <i class="bi bi-journal-richtext"></i>
+                    <p>Belum ada BAB</p>
+                    <small>Tambahkan BAB untuk mulai.</small>
+                </div>
+                <div id="containerIsiSidebar" class="builder-tree"></div>
+            </aside>
+
+            <!-- Main Editor -->
+            <main class="builder-editor">
+                <div class="editor-header-nav">
+                    <div id="activeItemBadge" class="active-badge">
+                        Pilih item di sidebar
+                    </div>
+                    <button type="button" id="btnClearSelection" class="btn-clear-selection"
+                        onclick="window.clearIsiSelection()" style="display: none">
+                        <i class="bi bi-x-circle me-1"></i> Tutup Editor
+                    </button>
+                </div>
+                <div id="isiEditorBody" class="editor-content-area">
+                    <!-- Dynamic content injected here -->
+                    <div class="isi-editor-empty">
+                        <i class="bi bi-pencil-square"></i>
+                        <p class="isi-editor-empty-title">
+                            Siap untuk Menulis?
+                        </p>
+                        <p class="isi-editor-empty-text">
+                            Pilih BAB atau Subbab untuk menampilkan panel edit
+                            khusus.
+                        </p>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Universal Floating Action Button (Moved outside editor to avoid clipping) -->
+            <div class="builder-fab-container">
+                <button type="button" class="builder-fab" id="isiAddFab">
+                    <i class="bi bi-plus"></i>
+                </button>
+                <div class="builder-fab-menu" id="isiFabMenu" style="display: none">
+                    <header>STRUKTUR UTAMA</header>
+                    <button type="button" onclick="window.quickAdd('bab')"
+                        class="text-primary fw-bold">
+                        <i class="bi bi-plus-circle-fill me-2"></i> TAMBAH BAB
+                    </button>
+                    <button type="button" onclick="window.quickAdd('subbab')"
+                        class="text-success fw-bold">
+                        <i class="bi bi-plus-circle-fill me-2"></i> TAMBAH
+                        SUB-BAB
+                    </button>
+                    <hr />
+                    <header>ELEMEN / ISI KONTEN</header>
+                    <button type="button" onclick="window.quickAdd('paragraf')">
+                        <i class="bi bi-text-paragraph me-2"></i> Paragraf
+                    </button>
+                    <button type="button" onclick="window.quickAdd('gambar')">
+                        <i class="bi bi-image me-2 text-warning"></i> Gambar
+                    </button>
+                    <button type="button" onclick="window.quickAdd('list')">
+                        <i class="bi bi-list-check me-2 text-info"></i> List
+                        Poin
+                    </button>
+                    <button type="button" onclick="window.quickAdd('table')">
+                        <i class="bi bi-grid-3x2 me-2 text-secondary"></i>
+                        Tabel
+                    </button>
+                    <hr />
+                    <header>AI &amp; TEMPLATE</header>
+                    <button type="button" onclick="window.openTemplateModal()">
+                        <i class="bi bi-layout-text-sidebar-reverse me-2 text-primary"></i>
+                        Template Cepat
+                    </button>
+                    <button type="button" onclick="window.openAiModal()">
+                        <i class="bi bi-stars me-2 text-warning"></i> Tanya AI
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="wizard-nav">
+        <button class="btn btn-outline-custom" onclick="prevStep()">
+            <i class="bi bi-arrow-left me-1"></i> Sebelumnya
+        </button>
+        <div class="text-muted" style="font-size: 0.72rem">
+            Langkah 4 dari 6
+        </div>
+        <button class="btn btn-primary-custom" onclick="nextStep()">
+            Selanjutnya <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+    </div>
+</div>

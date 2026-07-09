@@ -40,7 +40,7 @@ class SignatureEngine:
 
         identity_lines = [
             ("Nama", page_data.get("nama_penyusun") or defaults.get("nama_lengkap")),
-            ("NIS / NIM", page_data.get("nis") or defaults.get("nis_nim")),
+            ("NIS", page_data.get("nis") or defaults.get("nis_nim")),
             ("Kelas / Program Keahlian", page_data.get("kelas") or defaults.get("kelas_jurusan")),
             ("Tahun Pelajaran", page_data.get("tahun_pelajaran") or defaults.get("tahun_ajaran")),
         ]
@@ -82,36 +82,57 @@ class SignatureEngine:
         table.rows[4].height = 0
         table.rows[5].height = 0
 
-        # Cari penandatangan berdasarkan jabatan
-        top_left = None
-        top_right = None
-        bottom_center = None
+        # Count signers
+        num_signers = len(normalized)
         
-        remaining = []
-        for s in normalized:
-            jabatan = s["jabatan"].lower()
-            if "kepala program" in jabatan:
-                top_left = s
-            elif "pembimbing" in jabatan:
-                top_right = s
-            elif "kepala sekolah" in jabatan:
-                bottom_center = s
-            else:
-                remaining.append(s)
+        # Identify if Kepala Sekolah is present
+        ks_signer = next((s for s in normalized if "kepala sekolah" in s["jabatan"].lower()), None)
+        non_ks_signers = [s for s in normalized if s != ks_signer]
 
-        # Jika ada yang kosong, isi dengan yang tersisa sesuai urutan asli
-        if not top_left and remaining:
-            top_left = remaining.pop(0)
-        if not top_right and remaining:
-            top_right = remaining.pop(0)
-        if not bottom_center and remaining:
-            bottom_center = remaining.pop(0)
+        if num_signers == 1:
+            # Skenario 1 orang: Tengah Atas (Row 0 Merged)
+            merged = table.cell(0, 0).merge(table.cell(0, 1))
+            self._render_signature_block(merged, normalized[0], defaults=defaults)
+        
+        elif num_signers == 2 and ks_signer:
+            # Skenario 2 orang (salah satunya KS): Non-KS Tengah Atas, KS Tengah Bawah
+            top_merged = table.cell(0, 0).merge(table.cell(0, 1))
+            self._render_signature_block(top_merged, non_ks_signers[0], defaults=defaults)
+            
+            bottom_merged = table.cell(5, 0).merge(table.cell(5, 1))
+            self._render_signature_block(bottom_merged, ks_signer, defaults=defaults)
+            
+        else:
+            # Skenario standar (3 orang atau skenario lain)
+            top_left = None
+            top_right = None
+            bottom_center = ks_signer
+            
+            remaining = []
+            for s in normalized:
+                jabatan = s["jabatan"].lower()
+                if "kepala program" in jabatan:
+                    top_left = s
+                elif "pembimbing" in jabatan:
+                    top_right = s
+                elif "kepala sekolah" in jabatan:
+                    # Sudah ditangani oleh ks_signer, tapi kita pastikan urutan
+                    continue
+                else:
+                    remaining.append(s)
+            
+            if not top_left and remaining:
+                top_left = remaining.pop(0)
+            if not top_right and remaining:
+                top_right = remaining.pop(0)
+            if not bottom_center and remaining:
+                bottom_center = remaining.pop(0)
 
-        self._render_signature_block(table.cell(0, 0), top_left, defaults=defaults)
-        self._render_signature_block(table.cell(0, 1), top_right, defaults=defaults)
-        if bottom_center:
-            merged = table.cell(5, 0).merge(table.cell(5, 1))
-            self._render_signature_block(merged, bottom_center, defaults=defaults)
+            self._render_signature_block(table.cell(0, 0), top_left, defaults=defaults)
+            self._render_signature_block(table.cell(0, 1), top_right, defaults=defaults)
+            if bottom_center:
+                merged = table.cell(5, 0).merge(table.cell(5, 1))
+                self._render_signature_block(merged, bottom_center, defaults=defaults)
 
     def _render_signature_block(self, cell, signer: dict | None, defaults: dict | None = None):
         if not signer:

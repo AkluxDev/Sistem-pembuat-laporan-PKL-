@@ -1,0 +1,183 @@
+<div class="step-panel" id="step6">
+    <div class="step-header">
+        <div class="step-heading">
+            <div class="step-icon"><i class="bi bi-sliders2"></i></div>
+            <div>
+                <span class="step-meta">Step 06</span>
+                <p class="step-title">Opsi Dokumen &amp; Generate</p>
+                <p class="step-subtitle">
+                    Review seluruh data dalam layout yang lebih ringan, lalu
+                    generate dokumen tanpa kehilangan fitur lama.
+                </p>
+            </div>
+        </div>
+        <div class="step-tools">
+            <span class="step-tool-chip"><i class="bi bi-check2-square"></i> Summary
+                terorganisir</span>
+        </div>
+    </div>
+
+    <p class="form-label mb-3">Fitur Tambahan Dokumen</p>
+    <div class="row g-2 mb-4">
+        <div class="col-md-4">
+            <label class="option-card" id="cardCover"
+                onclick="toggleOptionCard('switchCover', 'cardCover')">
+                <div class="option-card-icon">📑</div>
+                <div class="option-card-text">
+                    <strong>Halaman Cover</strong>
+                    <small>Sampul laporan otomatis</small>
+                </div>
+                <div class="ms-auto">
+                    <input class="form-check-input" type="checkbox" id="switchCover"
+                        style="display: none" />
+                </div>
+            </label>
+        </div>
+        <div class="col-md-4">
+            <label class="option-card selected" id="cardDaftarIsi" onclick="
+toggleOptionCard('switchDaftarIsi', 'cardDaftarIsi')
+">
+                <div class="option-card-icon">📋</div>
+                <div class="option-card-text">
+                    <strong>Daftar Isi</strong>
+                    <small>Daftar isi otomatis</small>
+                </div>
+                <div class="ms-auto">
+                    <input class="form-check-input" type="checkbox" id="switchDaftarIsi" checked
+                        style="display: none" />
+                </div>
+            </label>
+        </div>
+        <div class="col-md-4">
+            <label class="option-card" id="cardTandaTangan" onclick="
+toggleOptionCard('switchTandaTangan', 'cardTandaTangan')
+">
+                <div class="option-card-icon">✍️</div>
+                <div class="option-card-text">
+                    <strong>Tanda Tangan</strong>
+                    <small>Lembar pengesahan</small>
+                </div>
+                <div class="ms-auto">
+                    <input class="form-check-input" type="checkbox" id="switchTandaTangan"
+                        style="display: none" />
+                </div>
+            </label>
+        </div>
+    </div>
+
+    <div class="mb-4" id="coverImageWrapper" style="display: none">
+        <label class="form-label"><i class="bi bi-image me-1 text-primary"></i>Logo / Gambar
+            Sampul
+            <small class="text-muted">(Opsional, maks. 10MB)</small></label>
+        <div id="coverDropZone" class="cover-drop-zone"
+            onclick="document.getElementById('coverImageInput').click()">
+            <div id="coverDropPlaceholder">
+                <i class="bi bi-cloud-arrow-up cover-drop-icon"></i>
+                <p class="cover-drop-text">
+                    Klik atau seret gambar ke sini
+                </p>
+                <p class="cover-drop-sub">PNG, JPG, JPEG (maks. 10 MB)</p>
+            </div>
+            <div id="coverImagePreview" style="display: none">
+                <img id="coverPreviewImg" src="" alt="Preview Cover"
+                    class="cover-preview-img" />
+                <button type="button" class="btn-remove-cover" id="btnRemoveCover"
+                    onclick="removeCoverImage(event)">
+                    <i class="bi bi-x-circle-fill"></i>
+                </button>
+                <p id="coverFileName" class="cover-file-name mt-2"></p>
+            </div>
+        </div>
+        <input type="file" id="coverImageInput"
+            accept="image/png,image/jpg,image/jpeg,image/gif,image/webp" style="display: none"
+            onchange="handleCoverImageSelect(event)" />
+    </div>
+
+    <div class="mb-4" id="kotaWrapper" style="display: none">
+        <label class="form-label" for="kotaTtd"><i
+                class="bi bi-geo-alt me-1 text-primary"></i>Kota (untuk
+            tanda tangan)</label>
+        <input type="text" class="form-control" id="kotaTtd" placeholder="Contoh: Bandung" />
+    </div>
+
+    <hr style="border-color: var(--border); margin: 1.5rem 0" />
+
+    <p class="form-label mb-3">
+        <i class="bi bi-eye me-1 text-primary"></i>Ringkasan Data
+    </p>
+    <div class="summary-group">
+        <div class="summary-group-title">
+            <i class="bi bi-person me-1"></i>Identitas Diri
+        </div>
+        <div id="summaryIdentitas">-</div>
+    </div>
+    <div class="summary-group">
+        <div class="summary-group-title">
+            <i class="bi bi-file-earmark-check me-1"></i>Lembar
+            Pengesahan
+        </div>
+        <div id="summaryPengesahan" class="pt-1">-</div>
+    </div>
+    <div class="summary-group">
+        <div class="summary-group-title">
+            <i class="bi bi-chat-quote me-1"></i>Kata Pengantar
+        </div>
+        <div id="summaryKataPengantar" class="pt-1">-</div>
+    </div>
+    <div class="summary-group">
+        <div class="summary-group-title">
+            <i class="bi bi-card-text me-1"></i>Isi Laporan
+        </div>
+        <div id="summaryIsiLaporan" class="pt-1">-</div>
+    </div>
+    <div class="summary-group">
+        <div class="summary-group-title">
+            <i class="bi bi-journal-bookmark-fill me-1"></i>Daftar
+            Rujukan
+        </div>
+        <div id="summaryRujukan" class="pt-1">-</div>
+    </div>
+    <div class="summary-group">
+        <div class="summary-group-title">
+            <i class="bi bi-gear me-1"></i>Opsi Dokumen
+        </div>
+        <div id="summaryOpsi">-</div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 mt-3 mb-1 p-3 rounded-3" style="
+background: var(--primary-soft);
+border: 1px solid rgba(21, 71, 210, 0.14);
+">
+        <i class="bi bi-info-circle text-primary"></i>
+        <small style="font-size: 0.76rem; color: var(--ink-muted)">
+            Format: <strong>Times New Roman 12pt</strong> · Margin
+            <strong>4-4-3-3 cm</strong> · Struktur BAB I-IV lengkap
+        </small>
+    </div>
+
+    <div class="wizard-nav flex-wrap gap-2 mt-4">
+        <button class="btn btn-outline-custom" onclick="prevStep()">
+            <i class="bi bi-arrow-left me-1"></i> Sebelumnya
+        </button>
+        <div class="ms-auto d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-primary"
+                onclick="window.showLivePreview()">
+                <i class="bi bi-eye me-1"></i> Preview
+            </button>
+            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal"
+                data-bs-target="#modalResetData">
+                <i class="bi bi-trash3 me-1"></i> Hapus Semua Data
+            </button>
+            <button class="btn btn-generate" onclick="
+window.generateLaporan && window.generateLaporan()
+" id="btnGenerateFinal">
+                <span class="spinner-border d-none me-2" id="btnGenerateSpinner2"
+                    role="status"></span>
+                <span id="btnGenerateLabel2">
+                    <i class="bi bi-download me-2"></i>
+                    Generate &amp; Unduh
+                </span>
+            </button>
+        </div>
+    </div>
+</div>

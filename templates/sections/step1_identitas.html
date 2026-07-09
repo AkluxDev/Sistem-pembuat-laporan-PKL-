@@ -1,0 +1,102 @@
+<div class="step-panel active" id="step1">
+    <div class="step-header">
+        <div class="step-heading">
+            <div class="step-icon">
+                <i class="bi bi-person-vcard"></i>
+            </div>
+            <div>
+                <span class="step-meta">Step 01</span>
+                <p class="step-title">Identitas Diri</p>
+                <p class="step-subtitle">
+                    Isi informasi dasar terlebih dahulu agar halaman lain
+                    bisa mengikuti konteks sekolah, instansi, dan periode
+                    PKL Anda.
+                </p>
+            </div>
+        </div>
+        <div class="step-tools">
+            <span class="step-tool-chip"><i class="bi bi-window-sidebar"></i> Layout
+                lebar</span>
+            <span class="step-tool-chip"><i class="bi bi-phone"></i> Responsive stack</span>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label" for="namaLengkap">Nama Lengkap <span
+                    class="req">*</span></label>
+            <input type="text" class="form-control" id="namaLengkap"
+                placeholder="Masukkan nama lengkap Anda" />
+            <div class="invalid-feedback">
+                Nama lengkap wajib diisi.
+            </div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="nisNim">NIS / NIM</label>
+            <input type="text" class="form-control" id="nisNim"
+                placeholder="Nomor Induk Siswa/Mahasiswa" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="kelasJurusan">Kelas / Jurusan</label>
+            <input type="text" class="form-control" id="kelasJurusan"
+                placeholder="Contoh: XII TKJ B" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="namaSekolah">Nama Sekolah / Kampus</label>
+            <input type="text" class="form-control" id="namaSekolah"
+                placeholder="SMK/Universitas Anda" />
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="namaInstansi">Nama Instansi / Perusahaan
+                <span class="req">*</span></label>
+            <input type="text" class="form-control" id="namaInstansi"
+                placeholder="Tempat Anda melaksanakan PKL" />
+            <div class="invalid-feedback">
+                Nama instansi wajib diisi.
+            </div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="namaPembimbingLapangan">Pembimbing Lapangan</label>
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0"><i
+                        class="bi bi-person-badge text-muted"></i></span>
+                <input type="text" class="form-control border-start-0 ps-0"
+                    id="namaPembimbingLapangan" placeholder="Nama pembimbing di instansi" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="namaPembimbingSekolah">Pembimbing
+                Sekolah/Kampus</label>
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0"><i
+                        class="bi bi-mortarboard text-muted"></i></span>
+                <input type="text" class="form-control border-start-0 ps-0"
+                    id="namaPembimbingSekolah" placeholder="Nama guru/dosen pembimbing" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="tanggalMulai"><i
+                    class="bi bi-calendar-event me-1 text-primary"
+                    style="font-size: 0.8rem"></i>Tanggal Mulai PKL</label>
+            <input type="date" class="form-control" id="tanggalMulai" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="tanggalSelesai"><i
+                    class="bi bi-calendar-check me-1 text-primary"
+                    style="font-size: 0.8rem"></i>Tanggal Selesai PKL</label>
+            <input type="date" class="form-control" id="tanggalSelesai" />
+        </div>
+    </div>
+
+    <div class="wizard-nav">
+        <button class="btn btn-outline-custom" onclick="prevStep()" style="visibility: hidden">
+            <i class="bi bi-arrow-left me-1"></i> Sebelumnya
+        </button>
+        <div class="text-muted" style="font-size: 0.72rem">
+            Langkah 1 dari 6
+        </div>
+        <button class="btn btn-primary-custom" onclick="nextStep()">
+            Selanjutnya <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+    </div>
+</div>

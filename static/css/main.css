@@ -1,6 +1,23 @@
-@import url('./style.css');
 
 @import url('./daftar_isi.css');
 @import url('./halaman_kegiatan.css');
+@import url('./isi_laporan.css');
 @import url('./halaman_pengesahan.css');
 @import url('./generate.css');
+@import url('./dropdown.css');
+@import url('./Tombol_Login.css');
+@import url('./login.css');
+@import url('./wizart_panel_header.css');
+@import url('./variables.css');
+@import url('./base.css');
+@import url('./header.css');
+@import url('./hero.css');
+@import url('./wizard.css');
+@import url('./dashboard.css');
+@import url('./editor.css');
+@import url('./forms.css');
+@import url('./modals.css');
+@import url('./footer.css');
+@import url('./responsive.css');
+@import url('./Template_Laporan.css');
+@import url('./ai_agent_sidebar.css');

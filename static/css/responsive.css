@@ -1,0 +1,937 @@
+@media (max-width: 575.98px) {
+  .download-choice-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .download-choice {
+    min-height: 96px;
+  }
+}
+
+
+
+@media (max-width: 1199px) {
+  .editor-stage {
+    border-radius: 26px;
+  }
+}
+
+@media (max-width: 991px) {
+  :root {
+    --navbar-height: 68px;
+    --wizard-sticky-top: calc(var(--navbar-height) + 8px);
+  }
+
+  .hero-section {
+    padding-top: 2.6rem;
+  }
+
+  .wizard-step {
+    width: 76px;
+  }
+
+  .wizard-connector {
+    width: 30px;
+    margin-bottom: 0.45rem;
+  }
+
+  .main-card,
+  .editor-stage,
+  .wizard-panel {
+    border-radius: 24px;
+  }
+
+  .step-header {
+    flex-direction: column;
+  }
+
+  .step-tools {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 767px) {
+  body {
+    background: #ffffff;
+  }
+
+  /* Step 4 (Isi Laporan) — buat header & toolbar lebih minimal */
+  body:has(#step4.active) #step4 .step-header {
+    margin-bottom: 0.65rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+
+  body:has(#step4.active) #step4 .step-subtitle {
+    display: none !important;
+  }
+
+  body:has(#step4.active) #step4 .step-tools {
+    gap: 0.45rem !important;
+    margin-top: 0.15rem !important;
+  }
+
+  body:has(#step4.active) #step4 .step-tool-chip {
+    padding: 0.42rem 0.65rem !important;
+    font-size: 0.72rem !important;
+  }
+
+  body:has(#step4.active) #step4 .builder-toolbar {
+    padding: 0.6rem 0.9rem !important;
+    border-radius: 16px !important;
+  }
+
+  body:has(#step4.active) #step4 .builder-toolbar .builder-info p {
+    display: none !important;
+  }
+
+  body:has(#step4.active) #step4 .builder-stat-pill {
+    font-size: 0.78rem !important;
+    padding: 0.32rem 0.6rem !important;
+  }
+
+  .hero-section {
+    padding: 1rem 0 0.2rem;
+  }
+
+  .hero-sub {
+    display: none;
+  }
+
+  .hero-features,
+  .hero-kicker {
+    display: none;
+  }
+
+  .editor-wrapper .container-fluid {
+    padding-left: 0.65rem !important;
+    padding-right: 0.65rem !important;
+  }
+
+  .editor-stage {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .wizard-panel {
+    padding: 0.15rem 0 0.35rem;
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    backdrop-filter: none;
+  }
+
+  .wizard-panel-header {
+    display: none;
+  }
+
+  .wizard-scroll-wrapper {
+    display: none;
+  }
+
+  .wizard-step {
+    width: 70px;
+    gap: 0.44rem;
+  }
+
+  .wizard-step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    font-size: 0.84rem;
+  }
+
+  .wizard-step-label {
+    font-size: 0.61rem;
+  }
+
+  .wizard-connector {
+    width: 20px;
+    margin-bottom: 1.2rem;
+  }
+
+  .compact-step-indicator {
+    display: inline-flex;
+    width: 100%;
+    justify-content: space-between;
+    padding: 0.7rem 0.85rem;
+    border-radius: 14px;
+    background: #f4f7fc;
+    border: 1px solid #e3e8f2;
+  }
+
+  .main-card {
+    padding: 0.8rem 0.35rem 1rem;
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .step-heading {
+    flex-direction: row;
+    gap: 0.7rem;
+    align-items: center;
+  }
+
+  .step-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    font-size: 1rem;
+  }
+
+  .step-tool-chip {
+    display: none;
+  }
+
+  #step4 {
+    margin-left: -0.15rem;
+    margin-right: -0.15rem;
+  }
+
+  #step4 .step-header {
+    margin-bottom: 1rem;
+    padding-bottom: 0.9rem;
+  }
+
+  #step4 .step-subtitle {
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+
+  #step4 .editor-canvas {
+    gap: 0.85rem;
+  }
+
+  #step4 .editor-canvas-toolbar {
+    padding: 0.2rem 0 0.15rem;
+    border-radius: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  #step4 .editor-canvas-title {
+    font-size: 0.88rem;
+  }
+
+  #step4 .editor-canvas-subtitle {
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  #step4 .editor-mini-stat {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    padding: 0.35rem 0.58rem;
+    font-size: 0.7rem;
+  }
+
+  #step4 .editor-empty-state {
+    padding: 1.25rem 0.95rem;
+    border-radius: 20px;
+  }
+
+  #step4 .editor-canvas-meta {
+    display: none;
+  }
+
+  .step-header {
+    margin-bottom: 0.85rem;
+    padding: 0 0 0.8rem;
+    border-bottom: 0;
+  }
+
+  .step-title {
+    font-size: 1.05rem;
+  }
+
+  .step-subtitle {
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  .step-meta {
+    min-width: auto;
+    padding: 0.28rem 0.55rem;
+    font-size: 0.62rem;
+  }
+
+  .step-section,
+  .kegiatan-item,
+  .pengesahan-item,
+  .pengesahan-container,
+  .ucapan-item,
+  .rujukan-item,
+  .paragraf-pembuka-item,
+  .paragraf-penutup-item,
+  .summary-group {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+  }
+
+  .ttd-item {
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin-bottom: 1rem !important;
+    background: transparent !important;
+  }
+
+  .form-label {
+    font-size: 0.82rem;
+    margin-bottom: 0.38rem;
+  }
+
+  .form-control,
+  .form-select {
+    border-radius: 12px;
+    padding: 0.88rem 0.92rem;
+    font-size: 0.95rem;
+    background: #fff;
+  }
+
+  textarea.form-control {
+    min-height: 140px;
+  }
+
+  .section-title-row,
+  .editor-canvas-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .editor-canvas-meta {
+    width: 100%;
+  }
+
+  .editor-mini-stat {
+    flex: 1 1 calc(50% - 0.55rem);
+    justify-content: center;
+  }
+
+  .bab-header,
+  .sub-header,
+  .bab-body,
+  .sub-body,
+  .list-header,
+  .list-items-container,
+  .content-item,
+  .kegiatan-item,
+  .pengesahan-item,
+  .ucapan-item,
+  .rujukan-item,
+  .paragraf-pembuka-item,
+  .paragraf-penutup-item,
+  .summary-group,
+  .step-section {
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+  }
+
+  .bab-header,
+  .sub-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    row-gap: 0.45rem;
+  }
+
+  .bab-header-actions,
+  .sub-header-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+    order: 4;
+  }
+
+  .bab-summary,
+  .sub-summary {
+    width: 100%;
+    flex: 0 0 100%;
+    order: 3;
+  }
+
+  .bab-summary-title,
+  .sub-summary-title,
+  .bab-summary-meta,
+  .sub-summary-meta {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+  }
+
+  .bab-label-badge,
+  .sub-label-badge {
+    min-width: 58px;
+    padding: 0.38rem 0.65rem;
+    font-size: 0.68rem;
+  }
+
+  .editor-ghost-button {
+    display: none;
+  }
+
+  .bab-chevron,
+  .sub-chevron {
+    margin-left: auto;
+    align-self: center;
+  }
+
+  #step4 .bab-body,
+  #step4 .sub-body {
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+    border-top: 0;
+  }
+
+  #step4 .bab-title-input,
+  #step4 .sub-title-input,
+  #step4 .form-control,
+  #step4 .form-select {
+    font-size: 0.9rem;
+  }
+
+  #step4 .bab-title-input,
+  #step4 .sub-title-input,
+  #step4 textarea.form-control,
+  #step4 .input-teks-item,
+  #step4 .input-judul-item,
+  #step4 .input-caption,
+  #step4 .form-select,
+  #step4 .input-gambar {
+    border-radius: 12px;
+    background: #fff;
+    padding-left: 0.82rem;
+    padding-right: 0.82rem;
+  }
+
+  #step4 textarea.form-control {
+    min-height: 160px;
+    line-height: 1.65;
+  }
+
+  #step4 .sub-title-wrap .row {
+    margin-left: 0;
+    margin-right: 0;
+    row-gap: 0.65rem;
+  }
+
+  #step4 .sub-title-wrap .row > [class*="col-"] {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  #step4 .content-container {
+    gap: 1rem;
+  }
+
+  #step4 .content-item,
+  #step4 .list-wrapper-card,
+  #step4 .nested-list-card,
+  #step4 .gambar-item {
+    border-radius: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  #step4 .content-block-header {
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.45rem;
+    gap: 0.45rem;
+  }
+
+  #step4 .content-block-title {
+    font-size: 0.72rem;
+    flex: 1;
+  }
+
+  #step4 .content-block-header .drag-handle,
+  #step4 .list-item > .drag-handle,
+  #step4 .bab-header > .drag-handle,
+  #step4 .sub-header > .drag-handle {
+    display: none;
+  }
+
+  #step4 .content-item-body {
+    gap: 0.5rem;
+  }
+
+  #step4 .content-item-body > div:empty {
+    display: none;
+  }
+
+  #step4 .sub-actions > *,
+  #step4 .bab-actions > *,
+  #step4 .list-header-controls > *,
+  #step4 .list-item-actions > * {
+    width: 100%;
+    min-height: 34px;
+    font-size: 0.72rem;
+    padding-top: 0.52rem;
+    padding-bottom: 0.52rem;
+  }
+
+  #step4 .list-header {
+    gap: 0.55rem;
+    padding: 0 0 0.5rem;
+    border-bottom: 0;
+    background: transparent;
+  }
+
+  #step4 .list-header-meta {
+    width: 100%;
+    font-size: 0.72rem;
+  }
+
+  #step4 .list-header-controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .btn {
+    padding: 0.68rem 0.85rem;
+    font-size: 0.84rem;
+    border-radius: 12px;
+  }
+
+  .btn-add-kegiatan,
+  .btn-add-pengesahan,
+  .btn-add-sub {
+    min-height: 42px;
+    font-size: 0.82rem;
+    box-shadow: none;
+  }
+
+  .btn-outline-custom,
+  .btn-sub-action,
+  .editor-delete-button,
+  .editor-ghost-button,
+  .btn-remove-kegiatan,
+  .btn-remove-pengesahan {
+    box-shadow: none;
+  }
+
+  #step4 .list-items-container {
+    padding: 0.25rem 0 0;
+  }
+
+  #step4 .list-item {
+    gap: 0.55rem;
+    padding: 0.8rem 0 0 1rem;
+    border: 0;
+    border-top: 1px solid rgba(196, 208, 229, 0.7);
+    border-radius: 0;
+    background: transparent;
+    position: relative;
+  }
+
+  #step4 .list-item-label {
+    min-width: unset;
+    padding: 0;
+    font-size: 0.76rem;
+  }
+
+  #step4 .list-items-container {
+    position: relative;
+  }
+
+  #step4 .list-item::before {
+    content: '';
+    position: absolute;
+    left: 0.15rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, rgba(21, 71, 210, 0.28), rgba(21, 71, 210, 0.08));
+    border-radius: 999px;
+  }
+
+  #step4 .list-item::after {
+    content: '';
+    position: absolute;
+    left: -0.05rem;
+    top: 1.05rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid rgba(21, 71, 210, 0.75);
+  }
+
+  #step4 .nested-list-container {
+    position: relative;
+    padding-left: 0.85rem;
+  }
+
+  #step4 .nested-list-container::before {
+    content: '';
+    position: absolute;
+    left: 0.18rem;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    width: 1px;
+    background: rgba(21, 71, 210, 0.18);
+  }
+
+  #step4 .drag-handle {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+  }
+
+  #step4 .preview-gambar img {
+    max-width: 100%;
+  }
+
+  #step4 .gambar-item .image-drop-meta {
+    margin-bottom: 0.45rem;
+    font-size: 0.7rem;
+  }
+
+  #step4 .btn-add-sub,
+  #step4 .btn-sub-action,
+  #step4 .editor-delete-button,
+  #step4 .editor-ghost-button {
+    min-height: 40px;
+  }
+
+  #step4 .editor-delete-button {
+    width: auto;
+    justify-content: center;
+    font-size: 0.68rem;
+    padding: 0.42rem 0.62rem;
+    min-height: 32px;
+    border-radius: 10px;
+  }
+
+  #step4 .bab-actions,
+  #step4 .sub-actions,
+  #step4 .list-item-actions {
+    gap: 0.45rem;
+  }
+
+  #step4 .bab-actions,
+  #step4 .sub-actions,
+  #step4 .list-item-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  #step4 .action-group-label {
+    font-size: 0.62rem;
+    margin-bottom: 0.05rem;
+  }
+
+  #step4 .action-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+  }
+
+  #step4 .action-cluster > button {
+    width: auto;
+    flex: 0 0 auto;
+  }
+
+  #step4 .bab-actions .action-cluster > button,
+  #step4 .sub-actions .action-cluster > button,
+  #step4 .list-item-actions .action-cluster > button,
+  #step4 .list-header-controls .action-cluster > button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  #step4 .list-header-controls .action-cluster,
+  #step4 .sub-actions .action-cluster,
+  #step4 .bab-actions .action-cluster,
+  #step4 .list-item-actions .action-cluster {
+    width: 100%;
+  }
+
+  #step4 .list-header-controls > .form-select {
+    width: 100% !important;
+  }
+
+  #step4 .sub-container,
+  #step4 .content-container,
+  #step4 .nested-list-container,
+  #step4 .item-extra-container {
+    gap: 0.9rem;
+  }
+
+  #step4 .isi-bab,
+  #step4 .isi-sub {
+    border-radius: 16px;
+    border-width: 1px;
+    box-shadow: none;
+  }
+
+  #step4 .bab-header,
+  #step4 .sub-header {
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+    background: rgba(246, 248, 252, 0.9);
+  }
+
+  .content-item-body,
+  .list-item {
+    grid-template-columns: 1fr;
+  }
+
+  .drag-handle,
+  .list-item-label {
+    padding-top: 0;
+  }
+
+  .list-header-controls,
+  .sub-actions,
+  .bab-actions,
+  .wizard-nav > .ms-auto {
+    width: 100%;
+  }
+
+  .list-header-controls > *,
+  .sub-actions > *,
+  .bab-actions > *,
+  .wizard-nav > .ms-auto > * {
+    flex: 1 1 100%;
+  }
+
+  .wizard-nav {
+    align-items: stretch;
+    gap: 0.55rem;
+    margin-top: 1.1rem;
+    padding-top: 0.8rem;
+  }
+
+  .wizard-nav > .text-muted {
+    width: 100%;
+    text-align: center;
+    font-size: 0.7rem !important;
+  }
+
+  .wizard-nav > button,
+  .wizard-nav > .ms-auto > button {
+    width: 100%;
+  }
+
+  .summary-row {
+    grid-template-columns: 1fr;
+    gap: 0.18rem;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --navbar-height: 64px;
+    --wizard-sticky-top: calc(var(--navbar-height) + 6px);
+  }
+
+  .navbar-brand-logo span {
+    font-size: 0.9rem;
+  }
+
+  .hero-title {
+    font-size: 1.45rem;
+    margin: 0.45rem 0 0.2rem;
+  }
+
+  .wizard-step {
+    width: 58px;
+  }
+
+  .wizard-step-label {
+    font-size: 0.58rem;
+  }
+
+  .wizard-connector {
+    width: 14px;
+  }
+
+  .step-meta {
+    min-width: unset;
+  }
+
+  #step4 .main-card,
+  .main-card {
+    padding-left: 0.15rem;
+    padding-right: 0.15rem;
+  }
+
+  #step4 .bab-header,
+  #step4 .sub-header,
+  #step4 .bab-body,
+  #step4 .sub-body,
+  #step4 .list-header,
+  #step4 .list-items-container,
+  #step4 .content-item {
+    padding-left: 0.72rem;
+    padding-right: 0.72rem;
+  }
+
+  #step4 .step-tools,
+  #step4 .compact-step-indicator {
+    display: inline-flex;
+  }
+
+  #step4 .step-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 15px;
+  }
+
+  #step4 .step-title {
+    font-size: 1.04rem;
+  }
+
+  #step4 .bab-label-badge,
+  #step4 .sub-label-badge {
+    min-width: 52px;
+    font-size: 0.64rem;
+  }
+
+  #step4 .editor-ghost-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  #step4 .editor-canvas-toolbar {
+    padding-top: 0;
+  }
+
+  #step4 .bab-actions,
+  #step4 .sub-actions,
+  #step4 .list-item-actions {
+    grid-template-columns: 1fr;
+  }
+
+  #step4 .bab-summary-meta,
+  #step4 .sub-summary-meta {
+    font-size: 0.72rem;
+  }
+
+  #step4 textarea.form-control {
+    min-height: 180px;
+  }
+
+  #step4 .action-cluster {
+    gap: 0.35rem;
+  }
+
+  #step4 .bab-actions .action-cluster > button,
+  #step4 .sub-actions .action-cluster > button,
+  #step4 .list-item-actions .action-cluster > button,
+  #step4 .list-header-controls .action-cluster > button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero-section {
+    padding-top: 0.55rem;
+  }
+}
+
+/* Step 4 Active State Wizard / Header adjustments */
+body:has(#step4.active) .wizard-panel {
+  padding: 1rem 2rem !important;
+  margin-bottom: 0.18rem !important;
+  border-radius: 16px !important;
+}
+
+/* Step 4: stabilkan layout builder-editor.
+   responsive.css / editor.css lama bisa tetap memaksa lebar sidebar (.editor-shell/.editor-sidebar).
+   Solusi: pastikan builder-layout punya 2 kolom dan paksa builder container ikut ambil space yang benar
+   selama step4 aktif (di semua lebar). */
+body:has(#step4.active) .builder-layout {
+  display: grid !important;
+  grid-template-columns: 280px 1fr !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+body:has(#step4.active) .builder-sidebar {
+  min-width: 0 !important;
+  max-width: 280px !important;
+}
+
+body:has(#step4.active) .builder-editor {
+  min-width: 0 !important;
+}
+
+/* Saat layar kecil, sidebar disembunyikan (normalnya jadi 1 kolom) */
+@media (max-width: 991px) {
+  body:has(#step4.active) .builder-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  body:has(#step4.active) .builder-sidebar {
+    max-width: none !important;
+  }
+}
+
+/* Jangan biarkan style legacy editor mengganggu builder-editor.
+   Kita override yang paling berpotensi squash. */
+body:has(#step4.active) .editor-shell,
+body:has(#step4.active) .editor-sidebar {
+  grid-template-columns: none !important;
+  display: block !important;
+}
+
+
+
+body:has(#step4.active) .wizard-step {
+  width: 80px !important;
+  gap: 0.18rem !important;
+}
+
+body:has(#step4.active) .wizard-step-circle {
+  width: 35px !important;
+  height: 35px !important;
+  border-radius: 10px !important;
+  font-size: 0.8rem !important;
+}
+
+body:has(#step4.active) .wizard-step-label {
+  font-size: 0.6rem !important;
+  line-height: 1.02 !important;
+}
+
+body:has(#step4.active) .wizard-connector {
+  width: 28px !important;
+  margin: 0 0.07rem 0.37rem !important;
+}
+
+body:has(#step4.active) #step4 .step-header {
+  margin-bottom: 0.25rem !important;
+  padding-bottom: 0.25rem !important;
+}
+
+body:has(#step4.active) #step4 .step-subtitle {
+  display: none !important;
+}
+
+body:has(#step4.active) #step4 .step-title {
+  font-size: 1.15rem !important;
+  margin-top: 0 !important;
+}
+
+body:has(#step4.active) #step4 .step-tools {
+  gap: 0.2rem !important;
+  margin-top: 0.03rem !important;
+}
+
+body:has(#step4.active) #step4 .step-tool-chip {
+  padding: 0.28rem 0.5rem !important;
+  font-size: 0.64rem !important;
+}

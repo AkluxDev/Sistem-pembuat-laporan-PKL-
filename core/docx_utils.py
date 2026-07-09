@@ -908,19 +908,38 @@ def decode_image_stream(image_value: Any) -> Optional[io.BytesIO]:
             return _normalize_image_bytes(img_bytes)
         except Exception:
             return None
+    # HASH SHA-256 (64 hex chars)
+    if len(image_value) == 64 and all(c in '0123456789abcdef' for c in image_value.lower()):
+        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        p_dir = os.path.join(base_dir, 'uploads', 'images')
+        
+        if os.path.isdir(p_dir):
+            # Scan for file starting with hash (ignore extension)
+            found_file = next((fn for fn in os.listdir(p_dir) if fn.startswith(image_value)), None)
+            if found_file:
+                try:
+                    fpath = os.path.join(p_dir, found_file)
+                    with open(fpath, 'rb') as f:
+                        data = f.read()
+                    print(f"DEBUG: [IMAGE] Resolved hash {image_value[:16]}... to {fpath} ({len(data)} bytes)")
+                    return _normalize_image_bytes(data)
+                except Exception as e:
+                    print(f"ERROR: [IMAGE] Failed to read hash file {found_file}: {e}")
+            else:
+                print(f"WARNING: [IMAGE] Hash {image_value[:16]}... not found in {p_dir}")
+        else:
+            print(f"ERROR: [IMAGE] Persistent directory not found: {p_dir}")
 
     # Coba decode sebagai pure base64 (tanpa data: prefix)
     try:
         img_bytes = base64.b64decode(image_value + "==")
-        # Validasi: harus dimulai dengan magic bytes gambar
-        if img_bytes[:4] in (b'\xff\xd8\xff\xe0', b'\xff\xd8\xff\xe1',  # JPEG
-                              b'\x89PNG',  # PNG
-                              b'GIF8',     # GIF
-                              b'BM'):      # BMP
+        if img_bytes[:4] in (b'\xff\xd8\xff\xe0', b'\xff\xd8\xff\xe1', b'\x89PNG', b'GIF8', b'BM'):
+            print(f"DEBUG: [IMAGE] Resolved as pure base64 ({len(img_bytes)} bytes)")
             return _normalize_image_bytes(img_bytes)
     except Exception:
         pass
 
+    print(f"ERROR: [IMAGE] Failed to resolve image source: {image_value[:16]}...")
     return None
 
 def get_image_dimensions_cm(image_source: io.BytesIO) -> Optional[tuple[float, float]]:

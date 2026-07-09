@@ -231,7 +231,11 @@ class TocEngine:
             p_pr.append(outline_el)
         outline_el.set(qn("w:val"), str(level - 1))
 
-        enable_flow_control(paragraph, keep_next=True, keep_lines=True)
+        # keep_lines=True hanya untuk H1 & H2 (BAB & Sub Bab) agar judul bab tidak terpotong.
+        # H3 & H4 (list item title & caption) TIDAK pakai keep_lines agar tidak menyebabkan
+        # rantai cascade yang memindahkan seluruh blok (judul+gambar+caption) ke halaman baru.
+        use_keep_lines = (level <= 2)
+        enable_flow_control(paragraph, keep_next=True, keep_lines=use_keep_lines)
         return paragraph
 
     def insert_heading(self, text: str, level: int = 1, page_break: bool = False):
@@ -262,18 +266,21 @@ class TocEngine:
         """
         return self.insert_heading(text, level=4)
 
-    def register_figure(self, fig_num: str, caption_text: str = ""):
+    def register_figure(self, fig_num: str, caption_text: str = "", paragraph=None):
         """
-        Daftarkan gambar ke TOC sebagai Heading 4.
-        Dipanggil oleh image_engine.py saat menyisipkan gambar.
+        Daftarkan gambar ke TOC. Jika paragraph diberikan, terapkan Heading 4 ke situ.
+        Jika tidak, tambahkan paragraf baru.
+        """
+        if paragraph:
+            # Terapkan Heading 4 (outline level) ke paragraf yang sudah ada
+            # tanpa menambahkan teks baru, agar tidak double.
+            self.apply_heading_style(paragraph, level=4)
+            return paragraph
 
-        Args:
-            fig_num: Nomor gambar (contoh: "Gambar 3.1")
-            caption_text: Teks caption gambar
-        """
         full_text = f"{fig_num} {caption_text}".strip()
         if full_text:
-            self.insert_caption(full_text)
+            return self.insert_caption(full_text)
+        return None
 
     def _build_toc_field_paragraph(self):
         paragraph = self.document.add_paragraph()

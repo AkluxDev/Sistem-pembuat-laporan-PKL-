@@ -1,0 +1,123 @@
+<div class="step-panel" id="step3">
+    <div class="step-header">
+        <div class="step-heading">
+            <div class="step-icon">
+                <i class="bi bi-chat-quote-fill"></i>
+            </div>
+            <div>
+                <span class="step-meta">Step 03</span>
+                <p class="step-title">Kata Pengantar</p>
+                <p class="step-subtitle">
+                    Paragraf panjang sekarang punya ruang lebih luas dan
+                    textarea otomatis bertambah tinggi saat Anda mengetik.
+                </p>
+            </div>
+        </div>
+        <div class="step-tools">
+            <span class="step-tool-chip"><i class="bi bi-text-paragraph"></i> Teks lebih
+                lega</span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="kpJudul">Judul <span class="req">*</span></label>
+        <input type="text" class="form-control" id="kpJudul" value="KATA PENGANTAR"
+            placeholder="Contoh : KATA PENGANTAR" />
+    </div>
+
+    <div class="step-section">
+        <div class="section-title-row">
+            <div>
+                <p class="section-title">Kata Pembuka</p>
+                <p class="section-subtitle">
+                    Paragraf syukur dan pengantar laporan PKL.
+                </p>
+            </div>
+            <button type="button" class="btn btn-sm btn-warning"
+                onclick="window.aiGenerateKataPembuka()" title="Generate otomatis dengan AI">
+                <i class="bi bi-stars me-1"></i> Generate AI
+            </button>
+        </div>
+        <div id="containerKataPembuka"></div>
+        <button type="button" class="btn btn-add-kegiatan mt-2"
+            onclick="tambahParagrafPembuka()">
+            <i class="bi bi-plus-circle me-2"></i>Tambah Paragraf
+            Pembuka
+        </button>
+    </div>
+
+    <div class="step-section">
+        <div class="section-title-row">
+            <div>
+                <p class="section-title">Ucapan Terima Kasih</p>
+                <p class="section-subtitle">
+                    Nama-nama pihak yang ingin disebut dalam kata pengantar.
+                </p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="section-counter"><i class="bi bi-people"></i><span
+                        id="badgeJumlahUcapan">0</span> orang</span>
+                <button type="button" class="btn btn-sm btn-warning"
+                    onclick="window.aiGenerateUcapan()" title="Isi otomatis dengan AI">
+                    <i class="bi bi-stars me-1"></i> Isi AI
+                </button>
+            </div>
+        </div>
+        <div id="containerUcapanTerimaKasih"></div>
+        <button type="button" class="btn btn-add-kegiatan mt-2" onclick="tambahUcapan()">
+            <i class="bi bi-plus-circle me-2"></i>Tambah Ucapan Terima
+            Kasih
+        </button>
+    </div>
+
+    <div class="step-section">
+        <div class="section-title-row">
+            <div>
+                <p class="section-title">Kata Penutup</p>
+                <p class="section-subtitle">
+                    Harapan, permintaan maaf, dan ajakan saran/kritik.
+                </p>
+            </div>
+            <button type="button" class="btn btn-sm btn-warning"
+                onclick="window.aiGenerateKataPenutup()" title="Generate otomatis dengan AI">
+                <i class="bi bi-stars me-1"></i> Generate AI
+            </button>
+        </div>
+        <div id="containerKataPenutup"></div>
+        <button type="button" class="btn btn-add-kegiatan mt-2"
+            onclick="tambahParagrafPenutup()">
+            <i class="bi bi-plus-circle me-2"></i>Tambah Paragraf
+            Penutup
+        </button>
+    </div>
+
+    <div class="row g-3 mb-1">
+        <div class="col-md-5">
+            <label class="form-label" for="kpKotaTanggal"><i
+                    class="bi bi-geo-alt me-1 text-primary"></i>Kota &amp;
+                Tanggal</label>
+            <input type="text" class="form-control" id="kpKotaTanggal"
+                placeholder="Contoh : Bekasi, Januari 2025" />
+            <div class="form-text">Muncul di atas nama penulis.</div>
+        </div>
+        <div class="col-md-7">
+            <label class="form-label" for="kpNamaPenulis"><i
+                    class="bi bi-person me-1 text-primary"></i>Nama
+                Penulis</label>
+            <input type="text" class="form-control" id="kpNamaPenulis"
+                placeholder="Nama lengkap penulis" />
+        </div>
+    </div>
+
+    <div class="wizard-nav">
+        <button class="btn btn-outline-custom" onclick="prevStep()">
+            <i class="bi bi-arrow-left me-1"></i> Sebelumnya
+        </button>
+        <div class="text-muted" style="font-size: 0.72rem">
+            Langkah 3 dari 6
+        </div>
+        <button class="btn btn-primary-custom" onclick="nextStep()">
+            Selanjutnya <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+    </div>
+</div>

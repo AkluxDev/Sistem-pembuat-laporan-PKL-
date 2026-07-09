@@ -933,7 +933,7 @@ function _renderListItem(block, item, idx, level, parentId = null) {
              
              <!-- Image area -->
              <div class="mt-2 d-flex align-items-center gap-2">
-                ${item.imgId ? `
+                ${(item.imgId || item.imgHash || item.imgData) ? `
                   <button title="Ganti Gambar" class="btn btn-link btn-xs p-0 text-success text-decoration-none" onclick="window.triggerListItemImg('${item.id}')"><i class="bi bi-image"></i> Ganti Foto</button>
                   <button title="Hapus Gambar" class="btn btn-link btn-xs p-0 text-danger text-decoration-none" onclick="window.removeListItemImg('${block.id}', '${item.id}')"><i class="bi bi-trash"></i> Hapus Foto</button>
                 ` : `
@@ -944,8 +944,8 @@ function _renderListItem(block, item, idx, level, parentId = null) {
              <input type="file" id="file-${item.id}" class="d-none" accept="image/*" onchange="window.handleListItemImg('${block.id}', '${item.id}', event)">
              
              <!-- Container gambar SELALU ada di DOM agar inject langsung bisa bekerja -->
-             <div class="list-item-img-container mt-2" style="${item.imgId ? '' : 'display:none'}">
-                ${item.imgId ? `<img src="" class="list-item-img-preview" data-item-id="${item.id}" style="max-height: 120px; border-radius: 8px; border: 1px solid #e2e8f0;">` : ''}
+             <div class="list-item-img-container mt-2" style="${(item.imgId || item.imgHash || item.imgData) ? '' : 'display:none'}">
+                ${(item.imgId || item.imgHash || item.imgData) ? `<img src="" class="list-item-img-preview" data-item-id="${item.id}" style="max-height: 120px; border-radius: 8px; border: 1px solid #e2e8f0;">` : ''}
              </div>
           </div>
        </div>
@@ -1259,11 +1259,12 @@ window.handleListItemImg = async (listId, itemId, event) => {
   // Update tombol di DOM dari "Tambah Foto" ke "Ganti Foto" tanpa full re-render
   const itemBlock = document.querySelector(`.list-item-block[data-item-id="${itemId}"]`);
   if (itemBlock) {
-    const addBtn = itemBlock.querySelector('button[onclick*="triggerListItemImg"]');
-    if (addBtn) {
-      addBtn.innerHTML = '<i class="bi bi-image"></i> Ganti Foto';
-      addBtn.classList.remove('text-secondary');
-      addBtn.classList.add('text-success');
+    const parentContainer = itemBlock.querySelector('button[onclick*="triggerListItemImg"]')?.parentElement;
+    if (parentContainer) {
+      parentContainer.innerHTML = `
+        <button title="Ganti Gambar" class="btn btn-link btn-xs p-0 text-success text-decoration-none" onclick="window.triggerListItemImg('${itemId}')"><i class="bi bi-image"></i> Ganti Foto</button>
+        <button title="Hapus Gambar" class="btn btn-link btn-xs p-0 text-danger text-decoration-none" onclick="window.removeListItemImg('${listId}', '${itemId}')"><i class="bi bi-trash"></i> Hapus Foto</button>
+      `;
     }
   }
 
@@ -1274,7 +1275,9 @@ window.removeListItemImg = (listId, itemId) => {
   const item = findNode(itemId);
   if (!item) return;
   delete item.imgId;
+  delete item.imgHash;  // bersihkan Hash server juga
   delete item.imgData;  // bersihkan base64 juga
+  delete item.imgMeta;  // bersihkan metadata gambar juga jika ada
   renderEditor();
   _debouncedSave();
 };
@@ -1932,21 +1935,22 @@ export async function collectIsiLaporanAsync(includeBase64 = true) {
 
   const imagePayloadForItem = async (li) => {
     const payloads = [];
-    if (!li.imgId && !li.imgData) return payloads;
+    if (!li.imgId && !li.imgData && !li.imgHash) return payloads;
 
     const payload = {
       type: 'gambar',
       imgId: li.imgId || (li.gambar_items && li.gambar_items[0] && li.gambar_items[0].imgId) || null,
-                  imgData: (li.gambar_items && li.gambar_items[0] && li.gambar_items[0].data) || null,
+      imgHash: li.imgHash || (li.gambar_items && li.gambar_items[0] && li.gambar_items[0].imgHash) || null,
+      imgData: (li.gambar_items && li.gambar_items[0] && li.gambar_items[0].data) || null,
       caption: li.caption || '',
     };
 
-    if (includeBase64) {
+    if (includeBase64 && !payload.imgHash) { // Hanya fallback base64 jika tidak ada hash
       if (li.imgData) {
         payload.data = li.imgData;
-      } else {
+      } else if (li.imgId) {
         const stored = ImageStore.get(li.imgId);
-        if (stored) {
+        if (stored && !stored.startsWith('/api/images/')) {
           payload.data = stored;
           li.imgData = stored;
         } else {
@@ -2005,19 +2009,20 @@ export async function collectIsiLaporanAsync(includeBase64 = true) {
       };
       for (const item of (sub.children || [])) {
         if (item.type === TYPE.PARAGRAF) subObj.contents.push({ type: 'paragraf', teks: item.text });
-        if (item.type === TYPE.GAMBAR && (item.imgId || item.imgData)) {
+        if (item.type === TYPE.GAMBAR && (item.imgId || item.imgData || item.imgHash)) {
           const contentItem = {
             type: 'gambar',
             imgId: item.imgId || null,
+            imgHash: item.imgHash || null,
             caption: item.caption || '',
           };
 
-          if (includeBase64) {
+          if (includeBase64 && !contentItem.imgHash) {
             if (item.imgData) {
               contentItem.data = item.imgData;
-            } else {
+            } else if (item.imgId) {
               const stored = ImageStore.get(item.imgId);
-              if (stored) {
+              if (stored && !stored.startsWith('/api/images/')) {
                 contentItem.data = stored;
                 item.imgData = stored;
               } else {
@@ -2087,6 +2092,7 @@ window.__restoreIsiBuilderFromDraft = async (data) => {
                     text: item.teks || item.text || '',
                     teks: item.teks || item.text || '',
                     imgId: item.imgId || (item.gambar_items?.[0]?.imgId) || null,
+                    imgHash: item.imgHash || (item.gambar_items?.[0]?.imgHash) || null,
                     imgData: item.imgData || (item.gambar_items?.[0]?.data) || null,
                     children: migrateItems(item.children || item.anak || [])
                   });
@@ -2112,12 +2118,65 @@ export function validateBuilder() {
   return docState.tree.every(bab => (bab.title || '').trim() !== '');
 }
 
-function _toBase64(file) {
-  return new Promise((r, j) => {
-    const f = new FileReader();
-    f.onload = () => r(f.result);
-    f.onerror = j;
-    f.readAsDataURL(file);
+/**
+ * Konversi File objek ke Base64 dengan optimasi ukuran (resizing & compression).
+ * Sangat penting untuk mencegah payload request yang terlalu besar (413 error).
+ */
+async function _toBase64(file, maxWidth = 1200, quality = 0.7) {
+  return new Promise((resolve, reject) => {
+    // Jika bukan gambar (misal file aneh), gunakan FileReader standar
+    if (!file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+
+        // Resize jika melebihi batas maksimal lebar
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+        
+        // Proteksi tambahan untuk tinggi (misal gambar sangat panjang)
+        const maxHeight = 1600;
+        if (height > maxHeight) {
+            width = Math.round((width * maxHeight) / height);
+            height = maxHeight;
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        
+        // Gunakan background putih untuk JPEG (menghindari transparansi jadi hitam)
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, width, height);
+        
+        ctx.drawImage(img, 0, 0, width, height);
+        
+        // Kompresi ke JPEG dengan kualitas 70% (keseimbangan ukuran vs kualitas)
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => {
+        // Fallback jika pemrosesan canvas gagal
+        const fallbackReader = new FileReader();
+        fallbackReader.onload = () => resolve(fallbackReader.result);
+        fallbackReader.readAsDataURL(file);
+      };
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
   });
 }
 

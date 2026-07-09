@@ -1,0 +1,386 @@
+/* ============================================================
+   Tombol_Login.css — Ultra Premium Hand-Drawn / Doodle Style
+   Tema: Kartu Sketsa Komik, Efek Isolasi Kertas, Garis Spidol Ganda
+   Versi Super-Lengkap: 100% Utuh, Tanpa Potongan, Multi-Komponen Enhanced
+   ============================================================ */
+
+/* ── 1. VARIABEL GLOBAL TEMA (SINKRON DENGAN LOADING & DROPDOWN) ── */
+:root {
+  --ink: #2e2520;           /* Warna tinta spidol cokelat gelap */
+  --ink-light: rgba(46, 37, 32, 0.3); /* Warna bayangan garis sketsa */
+  --primary-blue: #1547d2;  /* Warna aksen biru khas premium */
+  --tape-color: #fef08a;    /* Warna isolasi kertas kuning cerah doodle */
+  --bg-paper: #ffffff;      /* Warna dasar putih kertas */
+}
+
+
+/* ── 2. KOTAK PEMBUNGKUS UTAMA (PREMIUM DOODLE BOX CONTAINER) ── */
+.login-box-premium {
+  position: relative;
+  background-color: var(--bg-paper);
+  border: 3px solid var(--ink);
+  /* Potongan sudut asimetris murni buatan tangan */
+  border-radius: 25px 12px 30px 15px / 15px 30px 12px 25px;
+  padding: 40px 30px;
+  width: 100%;
+  max-width: 420px;
+  margin: 40px auto;
+  box-shadow: 8px 8px 0 var(--ink); /* Bayangan tegas ala komik 2D */
+  box-sizing: border-box;
+  text-align: center;
+  font-family: 'Comic Sans MS', 'Chalkboard SE', 'Marker Felt', 'Inter', sans-serif;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* EFEK TAMBAHAN: Garis Sketsa Luar Sekunder yang Melenceng Ringan */
+.login-box-premium::after {
+  content: '';
+  position: absolute;
+  inset: -8px -6px -9px -7px;
+  border: 1.5px solid var(--ink-light);
+  border-radius: 14px 35px 15px 40px / 35px 15px 45px 12px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* EFEK TAMBAHAN: Isolasi Kertas (Masking Tape) di Atas Box */
+.login-box-premium::before {
+  content: '';
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 130px;
+  height: 34px;
+  background-color: var(--tape-color);
+  border: 2px solid var(--ink);
+  /* Ujung isolasi robek tidak beraturan */
+  border-radius: 4px 5px 3px 6px / 6px 3px 5px 4px;
+  opacity: 0.9;
+  box-shadow: 2px 2px 0 rgba(46, 37, 32, 0.1);
+  z-index: 2;
+}
+
+
+/* ── 3. JUDUL DI DALAM BOX (DOODLE TITLE & UNDERLINE WAVY) ── */
+.login-box-title {
+  color: var(--ink);
+  font-size: 1.6rem;
+  font-weight: 900;
+  margin-top: 5px;
+  margin-bottom: 25px;
+  position: relative;
+  display: inline-block;
+  transform: rotate(-1deg); /* Judul sedikit miring agar organik */
+}
+
+/* Garis Bawah Coretan Spidol di Bawah Judul */
+.login-box-title::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: -5%;
+  width: 110%;
+  height: 4px;
+  background-color: var(--ink);
+  border-radius: 200px 50px 150px 30px / 30px 150px 50px 200px;
+}
+
+
+/* ── 4. TOMBOL UTAMA (GOOGLE LOGIN BUTTON PREMIUM) ── */
+.google-login-btn-premium {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 26px;
+  background-color: #ffffff;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  
+  /* Border asimetris spidol pada tombol */
+  border: 2.5px solid var(--ink);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  
+  box-shadow: 4px 4px 0 rgba(46, 37, 32, 0.15);
+  position: relative;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: pointer;
+  
+  /* Proteksi Responsif tingkat tinggi */
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Garis ganda coretan tangan di sekeliling tombol */
+.google-login-btn-premium::after {
+  content: '';
+  position: absolute;
+  inset: -6px -4px -6px -5px;
+  border: 1.5px solid var(--ink-light);
+  border-radius: 15px 255px 12px 25px / 25px 12px 255px 15px;
+  pointer-events: none;
+  transition: all 0.2s ease;
+}
+
+
+/* ── 5. ELEMEN GAMBAR LOGO GOOGLE ── */
+.google-logo-img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+
+/* ── 6. INTERAKSI STATE: HOVER (KURSOR DI ATAS TOMBOL) ── */
+.google-login-btn-premium:hover:not(.disabled-btn) {
+  background-color: #f8fafc;
+  color: var(--primary-blue);
+  transform: translateY(-3px) rotate(-1deg);
+  box-shadow: 6px 6px 0 rgba(46, 37, 32, 0.2);
+  /* Animasi getar doodle hidup saat disorot */
+  animation: doodle-box-waggle 0.3s ease-in-out infinite alternate;
+}
+
+/* Logo Google membesar ceria saat di-hover */
+.google-login-btn-premium:hover:not(.disabled-btn) .google-logo-img {
+  transform: scale(1.2) rotate(8deg);
+}
+
+/* Garis luar tombol melebar acak saat di-hover */
+.google-login-btn-premium:hover:not(.disabled-btn)::after {
+  inset: -8px -5px -7px -6px;
+  border-color: rgba(46, 37, 32, 0.5);
+}
+
+
+/* ── 7. INTERAKSI STATE: ACTIVE (TOMBOL DIKLIK/DITEKAN) ── */
+.google-login-btn-premium:active:not(.disabled-btn) {
+  transform: translate(3px, 3px) rotate(0.5deg);
+  box-shadow: 0px 0px 0 rgba(46, 37, 32, 0);
+  animation: none; /* Menghentikan goyangan saat ditekan fisik */
+}
+
+/* Garis sketsa ikut merapat ke dalam saat ditekan */
+.google-login-btn-premium:active:not(.disabled-btn)::after {
+  inset: -3px -2px -3px -2px;
+}
+
+
+/* ── 8. STATE DISABLED (APABILA GOOGLE CLIENT BELUM SIAP) ── */
+.google-login-btn-premium.disabled-btn {
+  background-color: #f1f5f9;
+  color: #94a3b8;
+  border: 2.5px solid #cbd5e1;
+  box-shadow: 2px 2px 0 rgba(203, 213, 225, 0.4);
+  cursor: not-allowed;
+  border-radius: 20px 12px 18px 10px / 12px 18px 10px 20px;
+}
+
+.google-login-btn-premium.disabled-btn::after {
+  border-color: #e2e8f0;
+  border-radius: 10px 20px 12px 18px / 18px 12px 20px 10px;
+}
+
+/* Mengubah logo Google menjadi hitam putih estetik saat dinonaktifkan */
+.google-login-btn-premium.disabled-btn .google-logo-img {
+  filter: grayscale(100%);
+  opacity: 0.5;
+  transform: none !important;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   9. MEDIA QUERIES ULTRA-RESPONSIVE (PAS DI SEMUA UKURAN LAYAR)
+   ════════════════════════════════════════════════════════════ */
+
+/* Ukuran Layar Tablet / Landscape Mobile (Maksimal 768px) */
+@media (max-width: 768px) {
+  .login-box-premium {
+    padding: 35px 25px;
+    max-width: 90%;
+    margin: 30px auto;
+  }
+  .login-box-title {
+    font-size: 1.45rem;
+  }
+  .google-login-btn-premium {
+    padding: 11px 22px;
+    font-size: 0.95rem;
+    gap: 10px;
+  }
+  .google-logo-img {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* Ukuran Layar HP Standard / Potret (Maksimal 576px) */
+@media (max-width: 576px) {
+  .login-box-premium {
+    padding: 30px 20px;
+    border-width: 2.5px;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  
+  /* Menyesuaikan pita isolasi agar pas di HP */
+  .login-box-premium::before {
+    width: 100px;
+    height: 28px;
+    top: -15px;
+  }
+
+  .login-box-title {
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+  }
+
+  .google-login-btn-premium {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    gap: 8px; /* Menjaga proporsi logo dan tulisan teks dekat */
+    border-width: 2px;
+    box-shadow: 3px 3px 0 rgba(46, 37, 32, 0.15);
+  }
+
+  .google-logo-img {
+    width: 18px;
+    height: 18px; /* Mengecil serasi bersama teks */
+  }
+
+  .google-login-btn-premium::after {
+    inset: -5px -3px -5px -4px;
+    border-width: 1px;
+  }
+
+  /* Stabilisasi animasi hover saat disentuh layar sentuh smartphone */
+  .google-login-btn-premium:hover:not(.disabled-btn) {
+    transform: translateY(-1.5px) rotate(-0.5deg);
+    box-shadow: 4px 4px 0 rgba(46, 37, 32, 0.2);
+  }
+  
+  .google-login-btn-premium:active:not(.disabled-btn) {
+    transform: translate(2px, 2px) rotate(0deg);
+    box-shadow: 0px 0px 0 rgba(46, 37, 32, 0);
+  }
+}
+
+/* Ukuran Layar HP Sangat Kecil / Resolusi Mini (Maksimal 360px) */
+@media (max-width: 360px) {
+  .login-box-premium {
+    padding: 25px 15px;
+    border-width: 2px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+
+  .login-box-title {
+    font-size: 1.15rem;
+  }
+
+  .google-login-btn-premium {
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    gap: 6px;
+    border-width: 1.8px;
+    box-shadow: 2px 2px 0 rgba(46, 37, 32, 0.15);
+  }
+
+  .google-logo-img {
+    width: 15px;
+    height: 15px;
+  }
+
+  .google-login-btn-premium::after {
+    inset: -4px -2px -4px -3px;
+  }
+}
+
+
+/* ── 10. CORE TIMED ANIMATIONS (EFEK SKETSA JADI HIDUP) ── */
+@keyframes doodle-box-waggle {
+  0% {
+    transform: translateY(-3px) rotate(-1deg);
+  }
+  100% {
+    transform: translateY(-2px) rotate(1deg);
+  }
+}
+
+
+/* ── 11. NAVBAR LOGIN BOX — Versi Kompak & Responsif ── */
+#navLoginBox {
+  /* Override style card penuh menjadi inline compact */
+  padding: 6px 10px !important;
+  margin: 0 !important;
+  max-width: none !important;
+  width: auto !important;
+  box-shadow: 3px 3px 0 var(--ink) !important;
+  border-width: 2px !important;
+  border-radius: 16px 8px 18px 8px / 8px 18px 8px 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  text-align: left !important;
+  font-family: inherit !important;
+}
+
+/* Sembunyikan tape isolasi & garis sketsa luar di dalam navbar */
+#navLoginBox::before,
+#navLoginBox::after {
+  display: none !important;
+}
+
+/* Tombol login di dalam navbar: ukuran kecil */
+#navLoginBox .google-login-btn-premium {
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  gap: 7px;
+  border-width: 0;
+  box-shadow: none;
+}
+
+/* Hapus garis ganda tombol di dalam navbar */
+#navLoginBox .google-login-btn-premium::after {
+  display: none;
+}
+
+/* Logo Google lebih kecil di navbar */
+#navLoginBox .google-logo-img {
+  width: 17px;
+  height: 17px;
+}
+
+/* ── Responsif: Tablet (max 768px) ── */
+@media (max-width: 768px) {
+  #navLoginBox {
+    padding: 5px 8px !important;
+  }
+  #navLoginBox .google-login-btn-premium {
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    gap: 6px;
+  }
+}
+
+/* ── Responsif: HP (max 576px) ── */
+@media (max-width: 576px) {
+  #navLoginBox {
+    padding: 4px 6px !important;
+  }
+  #navLoginBox .google-login-btn-premium {
+    padding: 4px 8px;
+    font-size: 0.73rem;
+    gap: 5px;
+  }
+  #navLoginBox .google-logo-img {
+    width: 15px;
+    height: 15px;
+  }
+}

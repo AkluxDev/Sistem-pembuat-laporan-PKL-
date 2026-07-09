@@ -1,0 +1,60 @@
+﻿                return io.BytesIO(out.getvalue())
+        return io.BytesIO(img_bytes)
+    except Exception:
+        return None
+
+
+def decode_image_stream(image_value: Any) -> Optional[io.BytesIO]:
+    """
+    Decode berbagai format sumber gambar ke BytesIO yang siap pakai:
+    - data URI (data:image/...;base64,...)
+    - pure base64 string
+    - file path (str)
+    - bytes / BytesIO langsung
+    """
+    if image_value is None:
+        return None
+
+    # Sudah BytesIO â€” reset position
+    if isinstance(image_value, io.BytesIO):
+        image_value.seek(0)
+        return image_value
+
+    # Raw bytes
+    if isinstance(image_value, (bytes, bytearray)):
+        return _normalize_image_bytes(bytes(image_value))
+
+    if not isinstance(image_value, str):
+        return None
+
+    image_value = image_value.strip()
+    if not image_value:
+        return None
+
+    # data URI: data:image/png;base64,...
+    if image_value.startswith("data:"):
+        try:
+            _, payload = image_value.split(",", 1)
+            img_bytes = base64.b64decode(payload + "==")  # padding aman
+            return _normalize_image_bytes(img_bytes)
+        except Exception:
+            return None
+
+    # File path di disk
+    if os.path.isfile(image_value):
+        try:
+            with open(image_value, "rb") as f:
+                img_bytes = f.read()
+            return _normalize_image_bytes(img_bytes)
+        except Exception:
+            return None
+
+    # Coba decode sebagai pure base64 (tanpa data: prefix)
+    try:
+        img_bytes = base64.b64decode(image_value + "==")
+        # Validasi: harus dimulai dengan magic bytes gambar
+        if img_bytes[:4] in (b'\xff\xd8\xff\xe0', b'\xff\xd8\xff\xe1',  # JPEG
+                              b'\x89PNG',  # PNG
+                              b'GIF8',     # GIF
+                              b'BM'):      # BMP
+            return _normalize_image_bytes(img_bytes)

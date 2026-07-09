@@ -394,7 +394,9 @@ class ParagraphEngine:
         for block in sanitize_paragraph_lines(text):
             paragraph = self.document.add_paragraph()
             apply_normal_style(paragraph)
-            enable_flow_control(paragraph, keep_lines=True)
+            # PENTING: Jangan gunakan keep_lines untuk body text panjang 
+            # agar paragraf bisa pecah halaman (tidak loncat semua ke halaman baru).
+            enable_flow_control(paragraph, keep_lines=False, widow_control=True)
             run = paragraph.add_run(block)
             format_run(run, size=BODY_SIZE, italic=False, bold=False)
             paragraphs.append(paragraph)
@@ -445,7 +447,8 @@ class ParagraphEngine:
     def add_list_item(self, label: str, title: str, text: str, level: int = 0):
         paragraph = self.document.add_paragraph()
         apply_list_style(paragraph, level=level)
-        enable_flow_control(paragraph, keep_lines=True)
+        # List item standar dibiarkan pecah halaman jika sangat panjang
+        enable_flow_control(paragraph, keep_lines=False, widow_control=True)
         if label:
             format_run(paragraph.add_run(f"{label} "), bold=True, italic=False)
         if title:

@@ -1,0 +1,213 @@
+.navbar-custom {
+  position: sticky;
+  top: 0;
+  z-index: 1040;
+  padding: 0.65rem 0 !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8) !important;
+}
+
+.brand-text {
+  display: flex !important;
+  flex-direction: column !important;
+  line-height: 1.2 !important;
+}
+
+.brand-text span:first-child {
+  font-weight: 700 !important;
+  font-size: 0.9rem !important;
+  color: #1e293b !important;
+  letter-spacing: -0.01em;
+}
+
+.brand-text .highlight {
+  font-weight: 800 !important;
+  font-size: 0.9rem !important;
+  color: #1547d2 !important;
+}
+
+.badge-version {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.3rem !important;
+  border-radius: 999px !important;
+  padding: 0.35rem 0.65rem !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  color: #1547d2 !important;
+  background: rgba(21, 71, 210, 0.06) !important;
+  border: 1px solid rgba(21, 71, 210, 0.15) !important;
+}
+
+.navbar-brand-logo img, 
+.navbar-custom .navbar-brand-logo img,
+.navbar-custom img[alt="Logo"] {
+  width: 36px !important;
+  height: 36px !important;
+  max-width: 36px !important;
+  max-height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  object-fit: contain !important;
+  display: inline-block !important;
+}
+
+.navbar-custom .btn-outline-primary {
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  background: #ffffff !important;
+  color: #64748b !important;
+  font-weight: 600 !important;
+  font-size: 0.8rem !important;
+  padding: 0.45rem 0.85rem !important;
+  border-radius: 8px !important;
+  transition: all 0.2s ease !important;
+}
+
+.navbar-custom .btn-outline-primary:hover {
+  border-color: #1547d2 !important;
+  color: #1547d2 !important;
+  background: rgba(21, 71, 210, 0.04) !important;
+}
+
+.profile-avatar {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+}
+
+.profile-name {
+  font-weight: 600 !important;
+  font-size: 0.85rem !important;
+  color: #1e293b !important;
+}
+
+.navbar-custom .dropdown-menu {
+  padding: 0.35rem !important;
+  border-radius: 12px !important;
+  border: none !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05) !important;
+}
+
+.navbar-custom .dropdown-menu li:first-child {
+  padding: 0.5rem 0.75rem 0.6rem 0.75rem !important;
+  background: #f8fafc !important;
+  border-radius: 8px !important;
+  margin-bottom: 4px !important;
+}
+
+.navbar-custom .dropdown-item {
+  border-radius: 6px !important;
+  font-size: 0.82rem !important;
+  font-weight: 500 !important;
+  color: #334155 !important;
+  padding: 0.45rem 0.75rem !important;
+}
+
+.navbar-custom .dropdown-item:hover {
+  background: #f1f5f9 !important;
+  color: #1547d2 !important;
+}
+
+.google-login-btn, [class*="google-login-btn"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  background: #ffffff !important;
+  color: #1e293b !important;
+  font-weight: 700 !important;
+  font-size: 0.82rem !important;
+  padding: 0.45rem 0.85rem !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02) !important;
+}
+
+.google-logo, .google-logo-img {
+  width: 16px !important;
+  height: 16px !important;
+  object-fit: contain !important;
+}
+
+/* Documents Buttons & Transitions */
+.Documents-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 38px !important; 
+  padding: 0 14px !important;
+  border-radius: 8px !important; 
+  background-color: #ffffff !important; 
+  border: 1.5px solid #1e51dc !important; 
+  gap: 8px !important;
+  cursor: pointer !important;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+  text-decoration: none !important;
+}
+
+.folderContainer {
+  width: 24px !important; 
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  position: relative !important;
+  perspective: 400px !important; 
+}
+
+.fileBack {
+  width: 80% !important;
+  height: auto !important;
+  z-index: 1 !important;
+}
+
+.filePage {
+  width: 45% !important; 
+  height: auto !important;
+  position: absolute !important;
+  bottom: 2px !important; 
+  z-index: 2 !important;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+}
+
+.fileFront {
+  width: 85% !important;
+  height: auto !important;
+  position: absolute !important;
+  bottom: 0 !important;
+  z-index: 3 !important;
+  transform-origin: bottom center !important; 
+  transition: transform 0.3s ease-out !important;
+}
+
+.doc-text-nav {
+  color: #1e51dc !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+}
+
+.Documents-btn:hover {
+  background-color: #f4f7ff !important; 
+  transform: translateY(-2px) scale(1.02) !important; 
+  box-shadow: 0 6px 16px rgba(30, 81, 220, 0.12) !important; 
+}
+
+.Documents-btn:hover .filePage {
+  transform: translateY(-12px) !important;
+}
+
+.Documents-btn:hover .fileFront {
+  transform: rotateX(45deg) !important;
+}
+
+.Documents-btn:active {
+  transform: translateY(0) scale(0.95) !important; 
+  background-color: #e5edff !important; 
+  box-shadow: 0 2px 5px rgba(30, 81, 220, 0.1) !important;
+}

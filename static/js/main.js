@@ -44,14 +44,21 @@ import {
     removeCoverImage, getCoverFile, restoreCoverImage, toggleOptionCard,
 } from './modules/cover.js';
 
-import { initAiAssistant } from './modules/ai_assistant.js';
-import './modules/ai_kata_pengantar.js';
+
 import { showToast } from './modules/toast.js';
+
+import { initAiAssistant } from './modules/ai_assistant.js';
 import { initKnowledgeManager } from './modules/ai_knowledge.js';
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+
+import { initLoginUI } from './modules/login.js';
+
+import { initAiAgentSidebar } from './modules/ai_agent_sidebar.js';
+
+
+// â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• 
 //  AUTOSAVE â€” Comprehensive Draft System
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• 
 
 const DRAFT_KEY = 'draft_laporan_full';
 const ACTIVE_DOC_KEY = 'pkl_active_document_id';
@@ -891,7 +898,18 @@ document.addEventListener('codex:wizard-step-change', (e) => {
     }
 });
 
+
 document.addEventListener('DOMContentLoaded', () => {
+    // Login onboarding overlay (guest mode) should be initialized ASAP
+    try {
+        const isAuthenticated = !!(window.__PKL_USER && window.__PKL_USER.authenticated);
+        const googleLoginUrl = document.body.dataset.loginUrl || '/login/google';
+        initLoginUI(isAuthenticated, googleLoginUrl);
+    } catch (e) {
+        console.warn('[main] initLoginUI failed:', e);
+    }
+
+
     initNavbarScroll();
     initWizard();
     initLiveValidationClear();
@@ -904,10 +922,15 @@ document.addEventListener('DOMContentLoaded', () => {
     setupRecoveryTools();
     initAiAssistant();
     initKnowledgeManager();
+    initKataPengantar();
+    initAiAgentSidebar();
+
     loadDraft().finally(() => {
         initAutoResize();
         updateWorkspaceIndicators();
         initCloudWorkspace();
+    
+    
     });
 
     document.getElementById('backupImportInput')?.addEventListener('change', (event) => {

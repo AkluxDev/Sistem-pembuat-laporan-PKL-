@@ -1,0 +1,61 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* FIX: Pastikan html tidak membatasi tinggi */
+  height: auto !important; 
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  /* FIX: Pastikan body memanjang ikuti konten */
+  height: auto !important; 
+  font-family: 'Manrope', sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at top left, rgba(21, 71, 210, 0.09), transparent 28%),
+    radial-gradient(circle at top right, rgba(245, 158, 11, 0.08), transparent 22%),
+    linear-gradient(180deg, #f8fbff 0%, #f3f6fb 100%);
+  
+  /* FIX STICKY: overflow-x: hidden mematikan fungsi sticky. Gunakan clip! */
+  overflow-x: clip; 
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sortable-ghost {
+  opacity: 0.45;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c9d5ea;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}

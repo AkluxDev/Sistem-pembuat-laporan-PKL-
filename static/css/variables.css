@@ -1,0 +1,28 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600&display=swap');
+
+:root {
+  --primary: #1547d2;
+  --primary-strong: #0f359d;
+  --primary-soft: #eaf0ff;
+  --accent: #f59e0b;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warning: #d97706;
+  --ink: #172033;
+  --ink-soft: #48546b;
+  --ink-muted: #6e7891;
+  --surface: #ffffff;
+  --surface-subtle: #f6f8fc;
+  --surface-muted: #eef2f8;
+  --border: #d9e1ef;
+  --border-strong: #c4d0e5;
+  --shadow-xs: 0 1px 2px rgba(23, 32, 51, 0.06);
+  --shadow-sm: 0 12px 34px rgba(21, 71, 210, 0.08);
+  --shadow-md: 0 22px 56px rgba(23, 32, 51, 0.12);
+  --radius-xs: 10px;
+  --radius-sm: 16px;
+  --radius-md: 24px;
+  --transition: 180ms ease;
+  --navbar-height: 72px;
+  --wizard-sticky-top: calc(var(--navbar-height) + 10px);
+}

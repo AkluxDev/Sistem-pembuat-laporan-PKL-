@@ -18,12 +18,14 @@ from docx.oxml import OxmlElement
 from docx.shared import Cm, Pt, RGBColor
 
 from .docx_utils import decode_image_stream, get_image_dimensions_cm
+from .paragraph_engine import enable_flow_control
 
 
 # Lebar teks halaman A4 dengan margin standar PKL (4cm kiri, 3cm kanan = 14cm)
 TEXT_WIDTH_CM = 14.0
-# Tinggi max gambar isi agar tidak melampaui 1 halaman
-MAX_HEIGHT_CM = 17.0
+# Tinggi max gambar isi agar tidak melampaui 1 halaman (termasuk caption dan margin)
+# 8cm: batas aman agar gambar lebih mudah masuk ke sisa halaman yang ada, mencegah ruang kosong besar.
+MAX_HEIGHT_CM = 8.0
 
 
 class ImageEngine:
@@ -36,11 +38,26 @@ class ImageEngine:
 
     def __init__(self, document):
         self.document = document
-        self._figure_counter = 0  # Counter nomor gambar per dokumen
+        self._current_chapter = 0
+        self._chapter_counters = {}
 
-    def _next_figure_num(self) -> int:
-        self._figure_counter += 1
-        return self._figure_counter
+    def set_chapter(self, chapter_num: int):
+        """Set bab saat ini untuk penomoran gambar (misal: Bab 2 -> 2.1, 2.2)."""
+        self._current_chapter = chapter_num
+        if chapter_num not in self._chapter_counters:
+            self._chapter_counters[chapter_num] = 0
+
+    def _next_figure_num(self) -> str:
+        """Returns format seperti '2.1' atau '1' (jika chapter tidak diset)."""
+        chap = self._current_chapter
+        if chap <= 0:
+            if -1 not in self._chapter_counters:
+                self._chapter_counters[-1] = 0
+            self._chapter_counters[-1] += 1
+            return str(self._chapter_counters[-1])
+
+        self._chapter_counters[chap] = self._chapter_counters.get(chap, 0) + 1
+        return f"{chap}.{self._chapter_counters[chap]}"
 
     def insert_cover_image(
         self,
@@ -102,9 +119,14 @@ class ImageEngine:
         img_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
         img_para.paragraph_format.left_indent       = Cm(0)
         img_para.paragraph_format.first_line_indent = Cm(0)
-        img_para.paragraph_format.space_before      = Pt(12)
-        img_para.paragraph_format.space_after       = Pt(4)
+        img_para.paragraph_format.space_before      = Pt(6)   # Spasi minimal sebelum gambar
+        img_para.paragraph_format.space_after       = Pt(0)   # Rapat dengan caption
         img_para.paragraph_format.line_spacing      = 1.0
+        
+        # PENTING: keep_next=True → gambar tidak terpisah dari caption.
+        # JANGAN pakai keep_lines=True → itu yang menyebabkan Word memindahkan
+        # seluruh blok gambar ke halaman baru dan meninggalkan ruang kosong besar.
+        enable_flow_control(img_para, keep_next=True, keep_lines=False)
 
         run = img_para.add_run()
         stream.seek(0)
@@ -112,24 +134,29 @@ class ImageEngine:
 
         # ── Caption ─────────────────────────────────────────────────
         caption_text = caption.strip() if caption else ""
-        full_caption = f"Gambar {fig_num}. {caption_text}" if caption_text else f"Gambar {fig_num}"
+        # Format: "Gambar 2.1 : Keterangan" atau "Gambar 2.1"
+        full_caption = f"Gambar {fig_num} : {caption_text}" if caption_text else f"Gambar {fig_num}"
 
         cap_para = self.document.add_paragraph()
         cap_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
         cap_para.paragraph_format.left_indent       = Cm(0)
         cap_para.paragraph_format.first_line_indent = Cm(0)
-        cap_para.paragraph_format.space_before      = Pt(2)
-        cap_para.paragraph_format.space_after       = Pt(12)
+        cap_para.paragraph_format.space_before      = Pt(2)   # Jarak minimal ke gambar
+        cap_para.paragraph_format.space_after       = Pt(12)  # Jarak standar ke teks berikutnya
         cap_para.paragraph_format.line_spacing      = 1.0
 
         # Format caption: "Gambar N." bold, teks keterangan italic
-        run_num = cap_para.add_run(f"Gambar {fig_num}.")
+        label_text = f"Gambar {fig_num}"
+        if caption_text:
+            label_text += " : "
+        
+        run_num = cap_para.add_run(label_text)
         run_num.bold   = True
         run_num.italic = False
         _set_run_font(run_num, size_pt=11)
 
         if caption_text:
-            run_desc = cap_para.add_run(f" {caption_text}")
+            run_desc = cap_para.add_run(caption_text)
             run_desc.bold   = False
             run_desc.italic = True
             _set_run_font(run_desc, size_pt=11)
@@ -137,9 +164,22 @@ class ImageEngine:
         # Daftarkan ke TOC engine jika tersedia
         if hasattr(self.document, '_toc_engine'):
             try:
-                self.document._toc_engine.register_figure(fig_num, caption_text or "")
+                # Passing paragraph=cap_para prevents the engine from creating a second paragraph
+                self.document._toc_engine.register_figure(fig_num, caption_text or "", paragraph=cap_para)
             except Exception:
                 pass
+
+        # PENTING: Setelah register_figure menerapkan Heading 4 style (yang menambahkan
+        # keep_next=True), hapus keep_next dari caption agar tidak menyebabkan cascade.
+        # Caption adalah elemen TERAKHIR dalam blok gambar — tidak boleh ada keep_next
+        # yang mengikat caption ke paragraf teks berikutnya.
+        try:
+            pPr = cap_para._element.get_or_add_pPr()
+            keep_next_el = pPr.find(qn('w:keepNext'))
+            if keep_next_el is not None:
+                pPr.remove(keep_next_el)
+        except Exception:
+            pass
 
         return img_para
 
@@ -200,11 +240,26 @@ class ImageEngine:
             # Jangan perbesar melebihi ukuran asli
             scale = min(scale, 1.0)
         else:
-            # Upscale sampai mencapai lebar halaman, tapi tidak melebihi max
-            # Minimal 60% lebar teks agar gambar tidak terlalu kecil
-            min_scale = max(0.6 * TEXT_WIDTH_CM / orig_w, scale)
-            # Ambil scale yang lebih besar (upscale), tapi tetap dalam batas max
-            scale = min(min_scale, max_w / orig_w, max_h / orig_h)
+            # Upscale KONSERVATIF:
+            # - Gambar besar: scale down agar muat dalam max_w x max_h
+            # - Gambar kecil: upscale hanya sampai 75% lebar halaman (bukan full width)
+            #   Ini mencegah gambar kecil menjadi raksasa dan susah muat di sisa halaman.
+            
+            # Batas upscale: 75% lebar halaman agar gambar tidak terlalu dominan
+            upscale_target_w = max_w * 0.75
+            target_scale = upscale_target_w / orig_w
+            
+            # Jika bahkan 75% lebar bikin terlalu tinggi, batasi dari tingginya
+            if (orig_h * target_scale) > max_h:
+                target_scale = max_h / orig_h
+            
+            # Jika gambar sudah lebih besar dari 75% lebar, gunakan scale down dari max_w
+            if orig_w > upscale_target_w:
+                target_scale = min(max_w / orig_w, max_h / orig_h)
+            
+            scale = target_scale
+            # Pastikan tetap dalam batas max mutlak
+            scale = min(scale, max_w / orig_w, max_h / orig_h)
 
         return orig_w * scale, orig_h * scale
 
